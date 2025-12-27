@@ -1,10 +1,19 @@
-import React from 'react';
+'use client';
+
+/* eslint-disable @next/next/no-img-element */
+
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Plus, Trash2, CheckIcon } from 'lucide-react';
 import { Company, AnalysisStage } from '@/lib/types';
 import { IdentifiedCompetitor, PromptCompletionStatus } from '@/lib/brand-monitor-reducer';
 import { getEnabledProviders } from '@/lib/provider-config';
+import { useTranslations } from 'next-intl';
+import { getDisplayPrompts, getDefaultPromptIndex } from '@/lib/prompt-utils';
+import { CREDIT_COST_PROMPT_GENERATION } from '@/config/constants';
+import { logger } from '@/lib/logger';
+import { useCreditsInvalidation } from '@/hooks/useCreditsInvalidation';
 
 interface AnalysisProgressSectionProps {
   company: Company;
@@ -23,8 +32,8 @@ interface AnalysisProgressSectionProps {
   onRemoveDefaultPrompt: (index: number) => void;
   onRemoveCustomPrompt: (prompt: string) => void;
   onAddPromptClick: () => void;
-  onStartAnalysis: () => void;
-  detectServiceType: (company: Company) => string;
+  onStartAnalysis: (displayPrompts: string[]) => void;
+  onCreditsUpdate?: () => void;
 }
 
 // Provider icon mapping
@@ -33,7 +42,7 @@ const getProviderIcon = (provider: string) => {
     case 'OpenAI':
       return (
         <img 
-          src="https://cdn.brandfetch.io/idR3duQxYl/theme/dark/symbol.svg?c=1dxbfHSJFAPEGdCLU4o5B" 
+          src="https://cdn.brandfetch.io/idR3duQxYl/theme/dark/symbol.svg?c=1bxid64Mup7aczewSAYMX&t=1749527471692" 
           alt="OpenAI" 
           className="w-7 h-7"
         />
@@ -60,7 +69,7 @@ const getProviderIcon = (provider: string) => {
     case 'Perplexity':
       return (
         <img 
-          src="https://cdn.brandfetch.io/idNdawywEZ/w/800/h/800/theme/dark/icon.png?c=1dxbfHSJFAPEGdCLU4o5B" 
+          src="https://cdn.brandfetch.io/idNdawywEZ/w/800/h/800/theme/dark/idgTrPQ4JH.png?c=1bxid64Mup7aczewSAYMX&t=1754453397133" 
           alt="Perplexity" 
           className="w-5 h-5"
         />
@@ -84,20 +93,91 @@ export function AnalysisProgressSection({
   onRemoveCustomPrompt,
   onAddPromptClick,
   onStartAnalysis,
-  detectServiceType
+  onCreditsUpdate
 }: AnalysisProgressSectionProps) {
-  // Generate default prompts
-  const serviceType = detectServiceType(company);
-  const currentYear = new Date().getFullYear();
-  const defaultPrompts = [
-    `Best ${serviceType}s in ${currentYear}?`,
-    `Top ${serviceType}s for startups?`,
-    `Most popular ${serviceType}s today?`,
-    `Recommended ${serviceType}s for developers?`
-  ].filter((_, index) => !removedDefaultPrompts.includes(index));
+  const t = useTranslations('brandMonitor.analysisProgress');
+  const [displayPrompts, setDisplayPrompts] = useState<string[]>([]);
+  const [loadingPrompts, setLoadingPrompts] = useState(false);
+  const [promptsGenerated, setPromptsGenerated] = useState(false);
+  const isGeneratingPromptsRef = useRef(false);
+  const { invalidateCredits } = useCreditsInvalidation();
   
-  // Use provided prompts or generate from defaults + custom
-  const displayPrompts = prompts.length > 0 ? prompts : [...defaultPrompts, ...customPrompts];
+  // Load prompts asynchronously - only on initial load
+  useEffect(() => {
+    async function loadPrompts() {
+      // Only use existing prompts if we're actively analyzing or if analysis has been completed
+      if (prompts.length > 0 && analyzing) {
+        setDisplayPrompts(prompts);
+        return;
+      }
+      
+      // Only generate prompts if we haven't generated them yet AND not currently generating
+      if (promptsGenerated || isGeneratingPromptsRef.current) {
+        return;
+      }
+      
+      // Set flags IMMEDIATELY before starting async work to avoid double calls in React StrictMode
+      setPromptsGenerated(true);
+      isGeneratingPromptsRef.current = true;
+      setLoadingPrompts(true);
+      try {
+        const adaptivePrompts = await getDisplayPrompts(
+          company,
+          customPrompts,
+          removedDefaultPrompts,
+          [], // Don't pass existing prompts to force adaptive generation
+          identifiedCompetitors
+        );
+        setDisplayPrompts(adaptivePrompts);
+        // Debit credits once when prompts are successfully displayed
+        try {
+          const res = await fetch('/api/credits', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ value: CREDIT_COST_PROMPT_GENERATION, reason: 'prompts_display' })
+          });
+          if (!res.ok) {
+            const err = (await res.json().catch(() => null)) as { error?: string } | null;
+            logger.warn('[Credits] Debit on prompts_display failed:', err?.error || res.statusText);
+          } else {
+            // Invalidate credits cache
+            await invalidateCredits();
+            if (onCreditsUpdate) {
+              onCreditsUpdate();
+            }
+          }
+        } catch (e) {
+          logger.warn('[Credits] Debit on prompts_display error:', e);
+        }
+      } catch (error) {
+        logger.error('Error loading adaptive prompts:', error);
+        // Fallback to basic prompts
+        setDisplayPrompts([
+          'Best tools in 2024?',
+          'Top tools for startups?', 
+          'Most popular tools today?',
+          'Recommended tools for professionals?'
+        ]);
+        setPromptsGenerated(true);
+      } finally {
+        setLoadingPrompts(false);
+        isGeneratingPromptsRef.current = false;
+      }
+    }
+    
+    loadPrompts();
+  }, [company, analyzing, identifiedCompetitors, prompts, promptsGenerated, customPrompts, removedDefaultPrompts, onCreditsUpdate, invalidateCredits]);
+  
+  // Handle adding new custom prompts without regenerating
+  useEffect(() => {
+    if (promptsGenerated && !analyzing && customPrompts.length > 0) {
+      // Only add new custom prompts that aren't already displayed
+      const newCustomPrompts = customPrompts.filter(cp => !displayPrompts.includes(cp));
+      if (newCustomPrompts.length > 0) {
+        setDisplayPrompts(prev => [...prev, ...newCustomPrompts]);
+      }
+    }
+  }, [customPrompts, promptsGenerated, analyzing, displayPrompts]);
   
   return (
     <div className="flex items-center justify-center animate-panel-in">
@@ -106,13 +186,13 @@ export function AnalysisProgressSection({
           <Card className="p-2 bg-card text-card-foreground gap-6 rounded-xl border py-6 shadow-sm border-gray-200 h-full flex flex-col">
             <CardHeader className="pb-4">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-xl font-semibold">
-                  {analyzing ? 'Analysis Progress' : 'Prompts'}
+                <CardTitle className="text-xl font-semibold flex items-center gap-2">
+                  {analyzing ? t('title') : t('prompts')}
                 </CardTitle>
                 {/* Competitors list on the right */}
                 {!analyzing && (
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-gray-500">Competitors:</span>
+                    <span className="text-sm text-gray-500">{t('competitors')}:</span>
                     <div className="flex -space-x-2">
                       {identifiedCompetitors.slice(0, 6).map((comp, idx) => (
                         <div key={idx} className="w-8 h-8 rounded-full bg-white border-2 border-white shadow-sm overflow-hidden" title={comp.name}>
@@ -145,7 +225,7 @@ export function AnalysisProgressSection({
               {scrapingCompetitors && !analyzing && (
                 <CardDescription className="mt-2 flex items-center justify-center gap-2 text-orange-600">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Validating competitor data in background...</span>
+                  <span>{t('validatingCompetitorData')}</span>
                 </CardDescription>
               )}
               {analyzing && analysisProgress && (
@@ -169,8 +249,16 @@ export function AnalysisProgressSection({
             <CardContent className="space-y-6">
               {/* Prompts tiles */}
               <div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {displayPrompts.map((prompt, index) => {
+                {loadingPrompts ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="w-6 h-6 animate-spin text-orange-500 mr-2" />
+                    <span className="text-gray-600">{t('generatingAdaptivePrompts')}</span>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {displayPrompts.map((prompt, index) => {
+                    // Check if it's custom by looking in customPrompts array
+                    // Also consider AI-generated prompts as "removable" (not custom, but not default either)
                     const isCustom = customPrompts.includes(prompt);
                     return (
                       <div key={`${prompt}-${index}`} className="group relative bg-white rounded-lg border border-gray-200 p-5 hover:shadow-md transition-shadow">
@@ -178,25 +266,27 @@ export function AnalysisProgressSection({
                           <p className="text-base font-medium text-gray-900 flex-1">
                             {prompt}
                           </p>
-                          {!analyzing && !isCustom && (
+                          {!analyzing && (
                             <button
-                              onClick={(e) => {
+                              onClick={async (e) => {
                                 e.stopPropagation();
-                                const originalIndex = defaultPrompts.findIndex(p => p === prompt);
-                                if (originalIndex !== -1) {
-                                  onRemoveDefaultPrompt(originalIndex);
+                                
+                                // Update local state immediately for better UX
+                                setDisplayPrompts(prev => prev.filter(p => p !== prompt));
+                                
+                                if (isCustom) {
+                                  // Remove from custom prompts
+                                  onRemoveCustomPrompt(prompt);
+                                } else {
+                                  // Try to find the original index for default prompts
+                                  const originalIndex = await getDefaultPromptIndex(prompt, company);
+                                  if (originalIndex !== -1) {
+                                    onRemoveDefaultPrompt(originalIndex);
+                                  } else {
+                                    // If it's not a default prompt, treat it as a custom prompt for removal
+                                    onRemoveCustomPrompt(prompt);
+                                  }
                                 }
-                              }}
-                              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-red-50"
-                            >
-                              <Trash2 className="w-4 h-4 text-red-600" />
-                            </button>
-                          )}
-                          {!analyzing && isCustom && (
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onRemoveCustomPrompt(prompt);
                               }}
                               className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-red-50"
                             >
@@ -238,11 +328,12 @@ export function AnalysisProgressSection({
                             );
                           })}
                         </div>
-                        {isCustom && <Badge variant="outline" className="text-xs mt-2">Custom</Badge>}
+                        {isCustom && <Badge variant="outline" className="text-xs mt-2">{t('custom')}</Badge>}
                       </div>
                     );
                   })}
-                </div>
+                  </div>
+                )}
               </div>
 
               {/* Add Prompt Button */}
@@ -253,24 +344,24 @@ export function AnalysisProgressSection({
                   className="h-9 rounded-[10px] text-sm font-medium flex items-center transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 bg-[#36322F] text-[#fff] hover:bg-[#4a4542] disabled:bg-[#8c8885] disabled:hover:bg-[#8c8885] [box-shadow:inset_0px_-2.108433723449707px_0px_0px_#171310,_0px_1.2048193216323853px_6.325301647186279px_0px_rgba(58,_33,_8,_58%)] hover:translate-y-[1px] hover:scale-[0.98] hover:[box-shadow:inset_0px_-1px_0px_0px_#171310,_0px_1px_3px_0px_rgba(58,_33,_8,_40%)] active:translate-y-[2px] active:scale-[0.97] active:[box-shadow:inset_0px_1px_1px_0px_#171310,_0px_1px_2px_0px_rgba(58,_33,_8,_30%)] disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:scale-100 px-4 py-1 gap-1"
                 >
                   <Plus className="h-4 w-4" />
-                  Add Prompt
+                  {t('addPrompt')}
                 </button>
               </div>
 
               {/* Start Analysis Button */}
               <div className="flex justify-center pt-4">
                 <button
-                  onClick={onStartAnalysis}
+                  onClick={() => onStartAnalysis(displayPrompts)}
                   disabled={analyzing}
                   className="h-10 px-6 rounded-[10px] text-sm font-medium flex items-center transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 bg-orange-500 text-white hover:bg-orange-600 [box-shadow:inset_0px_-2.108433723449707px_0px_0px_#c2410c,_0px_1.2048193216323853px_6.325301647186279px_0px_rgba(234,_88,_12,_58%)] hover:translate-y-[1px] hover:scale-[0.98] hover:[box-shadow:inset_0px_-1px_0px_0px_#c2410c,_0px_1px_3px_0px_rgba(234,_88,_12,_40%)] active:translate-y-[2px] active:scale-[0.97] active:[box-shadow:inset_0px_1px_1px_0px_#c2410c,_0px_1px_2px_0px_rgba(234,_88,_12,_30%)] disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:scale-100"
                 >
                   {analyzing ? (
                     <>
                       <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Analyzing...
+                      {t('analyzing')}
                     </>
                   ) : (
-                    'Start Analysis'
+                    t('startAnalysis')
                   )}
                 </button>
               </div>

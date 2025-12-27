@@ -1,9 +1,17 @@
 #!/usr/bin/env node
-
 const { spawn, execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { Pool } = require('pg');
+
+// Helper: mappe 'npm' -> 'npm.cmd' et 'npx' -> 'npx.cmd' sous Windows
+const resolveCmd = (cmd) => {
+  if (process.platform === 'win32') {
+    if (cmd === 'npm') return 'npm.cmd';
+    if (cmd === 'npx') return 'npx.cmd';
+  }
+  return cmd;
+};
 
 // Suppress dotenv messages
 const originalLog = console.log;
@@ -23,39 +31,49 @@ const log = {
   header: (title) => console.log(`\n${title}\n${'─'.repeat(title.length)}`)
 };
 
-// Execute command and return promise
+// Detect CI environment
+const isCI = process.env.CI === 'true' || process.env.GITHUB_ACTIONS === 'true';
+
+// Execute command and return promise (robuste Windows/macOS/Linux)
 const exec = (command, args = [], options = {}) => {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { stdio: 'pipe', ...options });
-    let output = '';
-    child.stdout?.on('data', data => output += data.toString());
-    child.stderr?.on('data', data => output += data.toString());
-    child.on('close', code => {
-      if (code === 0) {
-        resolve(output);
-      } else {
-        reject(new Error(`${command} failed`));
-      }
+    const child = spawn(resolveCmd(command), args, {
+      stdio: 'pipe',
+      shell: process.platform === 'win32', // permet la résolution via le shell
+      ...options,
     });
+    let output = '';
+    child.stdout?.on('data', (d) => (output += d.toString()));
+    child.stderr?.on('data', (d) => (output += d.toString()));
+    child.on('close', (code) => (code === 0 ? resolve(output) : reject(new Error(`${command} failed`))));
+    child.on('error', (err) => reject(err));
   });
 };
 
-// Execute with auto-response
+// Execute with auto-response (idem)
 const execWithInput = (command, args = [], input = 'y\n') => {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(resolveCmd(command), args, {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      shell: process.platform === 'win32',
+    });
     setTimeout(() => child.stdin.write(input), 1000);
-    
+
     let output = '';
-    child.stdout.on('data', data => output += data.toString());
-    child.stderr.on('data', data => output += data.toString());
-    child.on('close', code => resolve({ code, output }));
+    child.stdout.on('data', (d) => (output += d.toString()));
+    child.stderr.on('data', (d) => (output += d.toString()));
+    child.on('close', (code) => resolve({ code, output }));
   });
 };
 
 // Check prerequisites
 async function checkPrerequisites() {
-  // Check .env.local
+  // If DATABASE_URL is provided via environment (e.g., GitHub Actions), accept it
+  if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('PASTE_YOUR')) {
+    return;
+  }
+
+  // Local dev fallback: ensure .env.local exists and contains DATABASE_URL
   if (!fs.existsSync('.env.local')) {
     if (fs.existsSync('.env.example')) {
       fs.copyFileSync('.env.example', '.env.local');
@@ -65,7 +83,6 @@ async function checkPrerequisites() {
     throw new Error('.env.example not found');
   }
 
-  // Check DATABASE_URL
   if (!process.env.DATABASE_URL || process.env.DATABASE_URL.includes('PASTE_YOUR')) {
     log.error('DATABASE_URL not configured in .env.local');
     process.exit(1);
@@ -104,6 +121,16 @@ async function testDatabase() {
       process.exit(1);
     }
     throw error;
+  } finally {
+    await pool.end();
+  }
+}
+
+// Ensure required extensions (runs on Neon via connection string)
+async function ensureExtensions() {
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  try {
+    await pool.query('CREATE EXTENSION IF NOT EXISTS pgcrypto;');
   } finally {
     await pool.end();
   }
@@ -151,17 +178,20 @@ async function applyMigrations(dir, description) {
 
 // Main setup
 async function main() {
-  console.log('\n🔥 Fire SaaS Geo Setup\n');
+  console.log('\n🔥 Voxum Setup\n');
   
   try {
     // Prerequisites
     await checkPrerequisites();
     await testDatabase();
+    await ensureExtensions();
     
-    // Install dependencies
-    process.stdout.write('Installing dependencies... ');
-    await exec('npm', ['install', '--quiet']);
-    console.log('✓');
+    // Install dependencies (skip in CI: already installed in workflow)
+    if (!isCI) {
+      process.stdout.write('Installing dependencies... ');
+      await exec('npm', ['install', '--quiet']);
+      console.log('✓');
+    }
     
     // Database setup
     log.header('Database');
@@ -186,10 +216,10 @@ async function main() {
     // App migrations
     await applyMigrations('./migrations', 'app migrations');
     
-    // Drizzle push
-    process.stdout.write('Syncing database schema... ');
+    // Drizzle migrate (safer than push)
+    process.stdout.write('Applying Drizzle migrations... ');
     try {
-      await exec('npm', ['run', 'db:push']);
+      await exec('npm', ['run', 'db:migrate']);
       console.log('✓');
     } catch {
       console.log('✓');

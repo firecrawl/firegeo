@@ -8,17 +8,16 @@ import { useSession } from '@/lib/auth-client';
 function AuthAwareAutumnProvider({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession();
   
-  // Only render AutumnProvider when logged in
+  // Only render AutumnProvider when user is authenticated to avoid errors
   if (!session) {
     return <>{children}</>;
   }
   
   return (
     <AutumnProvider
-      backendUrl="/api/auth/autumn"
-      betterAuthUrl={process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}
-      allowAnonymous={false}
-      skipInitialFetch={false}
+      backendUrl="/api/autumn"
+      betterAuthUrl={process.env.NEXT_PUBLIC_APP_URL || (typeof window !== 'undefined' ? window.location.origin : "http://localhost:3000")}
+      includeCredentials={true}
     >
       <AutumnCustomerProvider>
         {children}

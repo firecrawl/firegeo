@@ -8,12 +8,11 @@ import {
   AuthenticationError, 
   InsufficientCreditsError, 
   ValidationError, 
-  DatabaseError,
   ExternalServiceError,
   handleApiError 
 } from '@/lib/api-errors';
 import { 
-  FEATURE_ID_MESSAGES, 
+  FEATURE_ID_CREDITS, 
   CREDITS_PER_MESSAGE,
   ERROR_MESSAGES,
   ROLE_USER,
@@ -22,7 +21,7 @@ import {
 } from '@/config/constants';
 
 const autumn = new Autumn({
-  apiKey: process.env.AUTUMN_SECRET_KEY!,
+  secretKey: process.env.AUTUMN_SECRET_KEY!,
 });
 
 export async function POST(request: NextRequest) {
@@ -33,11 +32,8 @@ export async function POST(request: NextRequest) {
     });
 
     if (!sessionResponse?.user) {
-      console.error('No session found in chat API');
       throw new AuthenticationError('Please log in to use the chat');
     }
-
-    console.log('Chat API - User:', sessionResponse.user.id);
 
     const { message, conversationId } = await request.json();
 
@@ -49,30 +45,22 @@ export async function POST(request: NextRequest) {
 
     // Check if user has access to use the chat
     try {
-      console.log('Checking access for:', {
-        userId: sessionResponse.user.id,
-        featureId: 'messages',
-      });
       
       const access = await autumn.check({
         customer_id: sessionResponse.user.id,
-        feature_id: FEATURE_ID_MESSAGES,
+        feature_id: FEATURE_ID_CREDITS,
       });
       
-      console.log('Access check result:', access);
-
       if (!access.data?.allowed) {
-        console.log('Access denied - no credits remaining');
         throw new InsufficientCreditsError(
           ERROR_MESSAGES.NO_CREDITS_REMAINING,
           CREDITS_PER_MESSAGE,
           access.data?.balance || 0 
         );
       }
-    } catch (err) {
-      console.error('Failed to check access:', err);
-      if (err instanceof InsufficientCreditsError) {
-        throw err; // Re-throw our custom errors
+    } catch (error) {
+      if (error instanceof InsufficientCreditsError) {
+        throw error; // Re-throw our custom errors
       }
       throw new ExternalServiceError('Unable to verify credits. Please try again', 'autumn');
     }
@@ -81,11 +69,10 @@ export async function POST(request: NextRequest) {
     try {
       await autumn.track({
         customer_id: sessionResponse.user.id,
-        feature_id: FEATURE_ID_MESSAGES,
-        count: CREDITS_PER_MESSAGE,
+        feature_id: FEATURE_ID_CREDITS,
+        value: CREDITS_PER_MESSAGE,
       });
-    } catch (err) {
-      console.error('Failed to track usage:', err);
+    } catch {
       throw new ExternalServiceError('Unable to process credit usage. Please try again', 'autumn');
     }
 
@@ -126,7 +113,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Store user message
-    const [userMessage] = await db
+    await db
       .insert(messages)
       .values({
         conversationId: currentConversation.id,
@@ -164,11 +151,11 @@ export async function POST(request: NextRequest) {
     try {
       const usage = await autumn.check({
         customer_id: sessionResponse.user.id,
-        feature_id: FEATURE_ID_MESSAGES,
+        feature_id: FEATURE_ID_CREDITS,
       });
       remainingCredits = usage.data?.balance || 0;
-    } catch (err) {
-      console.error('Failed to get remaining credits:', err);
+    } catch {
+      // Silently fail if we can't get remaining credits
     }
 
     return NextResponse.json({
@@ -178,7 +165,7 @@ export async function POST(request: NextRequest) {
       conversationId: currentConversation.id,
       messageId: aiMessage.id,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Chat API error:', error);
     return handleApiError(error);
   }
@@ -232,7 +219,7 @@ export async function GET(request: NextRequest) {
 
       return NextResponse.json(userConversations);
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error('Chat GET error:', error);
     return handleApiError(error);
   }

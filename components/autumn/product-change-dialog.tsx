@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   Dialog,
   DialogContent,
@@ -11,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useCustomer } from '@/hooks/useAutumnCustomer';
+import { useCreditsInvalidation } from '@/hooks/useCreditsInvalidation';
 import { Loader2 } from 'lucide-react';
 
 interface ProductChangeDialogProps {
@@ -30,15 +32,26 @@ interface ProductChangeDialogProps {
 const ProductChangeDialog = ({ open, setOpen, preview }: ProductChangeDialogProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const { attach, refetch } = useCustomer();
+  const { invalidateCredits } = useCreditsInvalidation();
+  const t = useTranslations('autumn.productChangeDialog');
+  const tc = useTranslations('common');
 
   const handleConfirm = async () => {
     if (!preview.product_id) return;
     
     setIsLoading(true);
     try {
-      await attach({ productId: preview.product_id });
-      // Refresh customer data to update credits in navbar
+      await attach({
+        productId: preview.product_id,
+        checkoutSessionParams: {
+          success_url: window.location.origin + '/dashboard',
+          cancel_url: window.location.origin + '/dashboard',
+        },
+      });
+      // Refresh customer data to update usage statistics
       await refetch();
+      // Invalidate credits cache to update navbar counter
+      await invalidateCredits();
       setOpen(false);
     } catch (error) {
       console.error('Error attaching product:', error);
@@ -52,14 +65,14 @@ const ProductChangeDialog = ({ open, setOpen, preview }: ProductChangeDialogProp
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: currency,
-    }).format(price / 100); // Assuming price is in cents
+    }).format(price); 
   };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{preview?.title || 'Confirm Plan Change'}</DialogTitle>
+          <DialogTitle>{preview?.title || t('title')}</DialogTitle>
           {preview?.message && (
             <DialogDescription>{preview.message}</DialogDescription>
           )}
@@ -68,7 +81,7 @@ const ProductChangeDialog = ({ open, setOpen, preview }: ProductChangeDialogProp
         {preview?.due_today?.price !== undefined && (
           <div className="py-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Due today:</span>
+              <span className="text-sm font-medium">{t('dueToday')}</span>
               <span className="text-lg font-semibold">
                 {formatPrice(preview.due_today.price, preview.due_today.currency)}
               </span>
@@ -82,7 +95,7 @@ const ProductChangeDialog = ({ open, setOpen, preview }: ProductChangeDialogProp
             onClick={() => setOpen(false)}
             disabled={isLoading}
           >
-            Cancel
+            {tc('cancel')}
           </Button>
           <Button
             onClick={handleConfirm}
@@ -91,10 +104,10 @@ const ProductChangeDialog = ({ open, setOpen, preview }: ProductChangeDialogProp
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Processing...
+                {t('processing')}
               </>
             ) : (
-              'Confirm'
+              tc('confirm')
             )}
           </Button>
         </DialogFooter>

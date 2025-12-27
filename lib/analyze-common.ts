@@ -1,7 +1,12 @@
-import { AIResponse, AnalysisProgressData, Company, PartialResultData, ProgressData, PromptGeneratedData, ScoringProgressData, SSEEvent } from './types';
+import { AIResponse, AnalysisProgressData, Company, PartialResultData, ProgressData, PromptGeneratedData, ScoringProgressData, SSEEvent, AnalysisSource, BrandPrompt, CompetitorRanking, ProviderSpecificRanking, ProviderComparisonData } from './types';
 import { generatePromptsForCompany, analyzePromptWithProvider, calculateBrandScores, analyzeCompetitors, identifyCompetitors, analyzeCompetitorsByProvider } from './ai-utils';
 import { analyzePromptWithProvider as analyzePromptWithProviderEnhanced } from './ai-utils-enhanced';
+import { extractAnalysisSources } from './brand-monitor-sources';
 import { getConfiguredProviders } from './provider-config';
+import { apiUsageTracker, type ApiUsageSummary } from './api-usage-tracker';
+import { logger } from './logger';
+import { ensureBrandVariationsForBrand } from './brand-detection-service';
+import type { BrandVariation } from './types';
 
 export interface AnalysisConfig {
   company: Company;
@@ -9,19 +14,29 @@ export interface AnalysisConfig {
   userSelectedCompetitors?: { name: string }[];
   useWebSearch?: boolean;
   sendEvent: (event: SSEEvent) => Promise<void>;
+  locale?: string;
 }
 
 export interface AnalysisResult {
   company: Company;
   knownCompetitors: string[];
-  prompts: any[];
+  prompts: BrandPrompt[];
   responses: AIResponse[];
-  scores: any;
-  competitors: any[];
-  providerRankings: any;
-  providerComparison: any;
+  scores: {
+    visibilityScore: number;
+    sentimentScore: number;
+    shareOfVoice: number;
+    overallScore: number;
+    averagePosition: number;
+  };
+  competitors: CompetitorRanking[];
+  providerRankings: ProviderSpecificRanking[];
+  providerComparison: ProviderComparisonData[];
+  sources: AnalysisSource[];
   errors?: string[];
   webSearchUsed?: boolean;
+  apiUsageSummary?: ApiUsageSummary;
+  brandVariations?: Record<string, BrandVariation>;
 }
 
 /**
@@ -32,7 +47,8 @@ export async function performAnalysis({
   customPrompts,
   userSelectedCompetitors,
   useWebSearch = false,
-  sendEvent
+  sendEvent,
+  locale
 }: AnalysisConfig): Promise<AnalysisResult> {
   // Send start event
   await sendEvent({
@@ -60,7 +76,7 @@ export async function performAnalysis({
   let competitors: string[];
   if (userSelectedCompetitors && userSelectedCompetitors.length > 0) {
     competitors = userSelectedCompetitors.map(c => c.name);
-    console.log('Using user-selected competitors:', competitors);
+    logger.info('Using user-selected competitors:', competitors);
     
     // Send competitor events for UI
     for (let i = 0; i < competitors.length; i++) {
@@ -78,6 +94,8 @@ export async function performAnalysis({
   } else {
     competitors = await identifyCompetitors(company, sendEvent);
   }
+
+  // Keep competitor names as provided; brand variations will handle detection
 
   // Stage 2: Generate prompts
   // Skip the 100% progress for competitors and go straight to the next stage
@@ -122,8 +140,7 @@ export async function performAnalysis({
     });
   }
 
-  // Stage 3: Analyze with AI providers
-  // Skip the 100% progress for prompts and go straight to the next stage
+  // Stage 3: Analyze with AI providers (0-70% of total progress)
   await sendEvent({
     type: 'stage',
     stage: 'analyzing-prompts',
@@ -137,28 +154,80 @@ export async function performAnalysis({
 
   const responses: AIResponse[] = [];
   const errors: string[] = [];
+  let brandVariations: Record<string, BrandVariation> | undefined;
   
   // Filter providers based on available API keys
   const availableProviders = getAvailableProviders();
   
-  console.log('Available providers for analysis:', availableProviders.map(p => p.name));
-  console.log('Available provider details:', availableProviders.map(p => ({ name: p.name, model: p.model })));
-  console.log('Environment variables:', {
+  logger.debug('=== PROVIDER DIAGNOSIS ===');
+  logger.debug('Available providers for analysis:', availableProviders.map(p => p.name));
+  logger.debug('Available provider details:', availableProviders.map(p => ({ name: p.name, model: p.model })));
+  logger.debug('Environment variables:', {
     hasOpenAI: !!process.env.OPENAI_API_KEY,
     hasAnthropic: !!process.env.ANTHROPIC_API_KEY,
     hasGoogle: !!process.env.GOOGLE_GENERATIVE_AI_API_KEY,
     hasPerplexity: !!process.env.PERPLEXITY_API_KEY
   });
-  console.log('Web search enabled:', useWebSearch);
-  console.log('Number of prompts:', analysisPrompts.length);
-  console.log('Number of available providers:', availableProviders.length);
+  logger.debug('Raw configured providers:', getConfiguredProviders().map(p => ({ 
+    name: p.name, 
+    enabled: p.enabled, 
+    configured: p.isConfigured() 
+  })));
+  logger.info('Web search enabled:', useWebSearch);
+  logger.info('Number of prompts:', analysisPrompts.length);
+  logger.info('Number of available providers:', availableProviders.length);
   
-  const totalAnalyses = analysisPrompts.length * availableProviders.length;
   let completedAnalyses = 0;
-  console.log('Total analyses to perform:', totalAnalyses);
 
   // Check if we should use mock mode (no API keys configured)
   const useMockMode = process.env.USE_MOCK_MODE === 'true' || availableProviders.length === 0;
+
+  // If no providers are available and we're not in mock mode, add mock providers
+  let workingProviders = availableProviders;
+  if (availableProviders.length === 0) {
+    logger.warn('No providers configured, using mock providers for demonstration');
+    workingProviders = [
+      { name: 'OpenAI', model: 'gpt-4', icon: '🤖' },
+      { name: 'Anthropic', model: 'claude-3', icon: '🔮' },
+      { name: 'Google', model: 'gemini-pro', icon: '🌟' }
+    ];
+  }
+
+  // If still no providers available, return early with error
+  if (workingProviders.length === 0) {
+    logger.error('No providers available for analysis');
+    await sendEvent({
+      type: 'error',
+      stage: 'analyzing-prompts',
+      data: {
+        message: 'Aucun fournisseur d\'IA configuré. Veuillez configurer au moins une clé API (OpenAI, Anthropic, Google, ou Perplexity).'
+      },
+      timestamp: new Date()
+    });
+    return {
+      company,
+      knownCompetitors: [],
+      prompts: analysisPrompts,
+      responses: [],
+      scores: {
+        visibilityScore: 0,
+        sentimentScore: 0,
+        shareOfVoice: 0,
+        overallScore: 0,
+        averagePosition: 0
+      },
+      competitors: [],
+      providerRankings: [],
+      providerComparison: [],
+      sources: [],
+      errors: ['No AI providers configured'],
+      webSearchUsed: useWebSearch,
+    };
+  }
+
+  // Recalculate total analyses with working providers
+  const totalAnalyses = analysisPrompts.length * workingProviders.length;
+  logger.info('Updated total analyses to perform:', totalAnalyses);
 
   // Process prompts in parallel batches of 3
   const BATCH_SIZE = 3;
@@ -169,7 +238,7 @@ export async function performAnalysis({
     
     // Create all analysis promises for this batch
     const batchPromises = batchPrompts.flatMap((prompt, batchIndex) => 
-      availableProviders.map(async (provider) => {
+      workingProviders.map(async (provider) => {
         const promptIndex = batchStart + batchIndex;
         
         // Send analysis start event
@@ -182,7 +251,7 @@ export async function performAnalysis({
             promptIndex: promptIndex + 1,
             totalPrompts: analysisPrompts.length,
             providerIndex: 0,
-            totalProviders: availableProviders.length,
+            totalProviders: workingProviders.length,
             status: 'started'
           } as AnalysisProgressData,
           timestamp: new Date()
@@ -190,29 +259,51 @@ export async function performAnalysis({
 
         try {
           // Debug log for each provider attempt
-          console.log(`Attempting analysis with provider: ${provider.name} for prompt: "${prompt.prompt.substring(0, 50)}..."`);
+          logger.debug(`\n=== STARTING ANALYSIS ===`);
+          logger.debug(`Provider: ${provider.name}`);
+          logger.debug(`Prompt: "${prompt.prompt.substring(0, 50)}..."`); 
+          logger.debug(`Use mock mode: ${useMockMode}`);
+          logger.debug(`Use web search: ${useWebSearch}`);
+          logger.debug(`Brand: ${company.name}`);
+          logger.debug(`Competitors: ${competitors.slice(0, 3).join(', ')}${competitors.length > 3 ? '...' : ''}`);
           
-          // Choose the appropriate analysis function based on useWebSearch
-          const analyzeFunction = useWebSearch ? analyzePromptWithProviderEnhanced : analyzePromptWithProvider;
+          // Call the appropriate analysis function based on useWebSearch
+          const response = useWebSearch 
+            ? await analyzePromptWithProviderEnhanced(
+                prompt.prompt, 
+                provider.name, 
+                company.name, 
+                competitors,
+                useMockMode,
+                true, // useWebSearch parameter for enhanced version
+                locale,
+                brandVariations // Pass pre-generated brand variations
+              )
+            : await analyzePromptWithProvider(
+                prompt.prompt, 
+                provider.name, 
+                company.name, 
+                competitors,
+                useMockMode,
+                locale
+              );
           
-          const response = await analyzeFunction(
-            prompt.prompt, 
-            provider.name, 
-            company.name, 
-            competitors,
-            useMockMode,
-            ...(useWebSearch ? [true] : []) // Pass web search flag only for enhanced version
-          );
-          
-          console.log(`Analysis completed for ${provider.name}:`, {
-            hasResponse: !!response,
-            provider: response?.provider,
-            brandMentioned: response?.brandMentioned
-          });
+          logger.debug(`\n=== ANALYSIS COMPLETED ===`);
+          logger.debug(`Provider: ${provider.name}`);
+          logger.debug(`Has response: ${!!response}`);
+          if (response) {
+            logger.debug(`Response provider: ${response.provider}`);
+            logger.debug(`Brand mentioned: ${response.brandMentioned}`);
+            logger.debug(`Response length: ${response.response?.length || 0}`);
+            logger.debug(`Response preview: "${response.response?.substring(0, 100) || 'NO RESPONSE'}"`); 
+            logger.debug(`Competitors found: ${response.competitors?.length || 0}`);
+          } else {
+            logger.debug(`Response is null - provider likely not configured`);
+          }
           
           // Skip if provider returned null (not configured)
           if (response === null) {
-            console.log(`Skipping ${provider.name} - not configured`);
+            logger.debug(`Skipping ${provider.name} - not configured`);
             
             // Send analysis complete event with skipped status
             await sendEvent({
@@ -224,13 +315,28 @@ export async function performAnalysis({
                 promptIndex: promptIndex + 1,
                 totalPrompts: analysisPrompts.length,
                 providerIndex: 0,
-                totalProviders: availableProviders.length,
+                totalProviders: workingProviders.length,
                 status: 'failed'
               } as AnalysisProgressData,
               timestamp: new Date()
             });
             
-            return; // Return early instead of continue
+            // Continue with next provider instead of returning early
+            completedAnalyses++;
+            const progress = Math.round((completedAnalyses / totalAnalyses) * 100);
+            
+            await sendEvent({
+              type: 'progress',
+              stage: 'analyzing-prompts',
+              data: {
+                stage: 'analyzing-prompts',
+                progress,
+                message: `Completed ${completedAnalyses} of ${totalAnalyses} analyses`
+              } as ProgressData,
+              timestamp: new Date()
+            });
+            
+            return; // Return early to continue with next provider
           }
           
           // If using mock mode, add a small delay for visual effect
@@ -239,6 +345,13 @@ export async function performAnalysis({
           }
           
           responses.push(response);
+          logger.debug(`[AnalyzeCommon] ✅ Response added to collection. Total responses: ${responses.length}`);
+          logger.debug(`[AnalyzeCommon] Response details:`, {
+            provider: response.provider,
+            promptPreview: response.prompt.substring(0, 50) + '...',
+            responseLength: response.response.length,
+            brandMentioned: response.brandMentioned
+          });
 
           // Send partial result
           await sendEvent({
@@ -267,15 +380,29 @@ export async function performAnalysis({
               promptIndex: promptIndex + 1,
               totalPrompts: analysisPrompts.length,
               providerIndex: 0,
-              totalProviders: availableProviders.length,
+              totalProviders: workingProviders.length,
               status: 'completed'
             } as AnalysisProgressData,
             timestamp: new Date()
           });
 
         } catch (error) {
-          console.error(`Error with ${provider.name} for prompt "${prompt.prompt}":`, error);
-          errors.push(`${provider.name}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          logger.error(`Error with ${provider.name} for prompt "${prompt.prompt}":`, error);
+          
+          // Check if it's an authentication error
+          const isAuthError = error instanceof Error && (
+            error.message.includes('401') || 
+            error.message.includes('invalid') || 
+            error.message.includes('Authorization Required') ||
+            error.message.includes('authentication_error')
+          );
+          
+          if (isAuthError) {
+            logger.warn(`Skipping ${provider.name} - authentication error (API key issue)`);
+            errors.push(`${provider.name}: API key not configured or invalid`);
+          } else {
+            errors.push(`${provider.name}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          }
           
           // Send analysis failed event
           await sendEvent({
@@ -287,7 +414,7 @@ export async function performAnalysis({
               promptIndex: promptIndex + 1,
               totalPrompts: analysisPrompts.length,
               providerIndex: 0,
-              totalProviders: availableProviders.length,
+              totalProviders: workingProviders.length,
               status: 'failed'
             } as AnalysisProgressData,
             timestamp: new Date()
@@ -314,20 +441,160 @@ export async function performAnalysis({
     await Promise.all(batchPromises);
   }
 
-  // Stage 4: Calculate scores
+  // Generate brand variations once for all brands (target + competitors)
+  await sendEvent({
+    type: 'stage',
+    stage: 'generating-brand-variations',
+    data: {
+      stage: 'generating-brand-variations',
+      progress: 0,
+      message: 'Generating intelligent brand variations...'
+    } as ProgressData,
+    timestamp: new Date()
+  });
+
+  const allBrands = [company.name, ...competitors];
+
+  try {
+    const variationPromises = allBrands.map(async (brandName) => {
+      try {
+        const variations = await ensureBrandVariationsForBrand(brandName, locale);
+        return { brandName, variations };
+      } catch (error) {
+        logger.warn(`Failed to generate variations for brand "${brandName}":`, error);
+        return {
+          brandName,
+          variations: {
+            original: brandName,
+            variations: [brandName, brandName.toLowerCase()],
+            confidence: 0.5
+          }
+        };
+      }
+    });
+
+    const variationResults = await Promise.all(variationPromises);
+    const variationRecord: Record<string, BrandVariation> = {};
+
+    variationResults.forEach(({ brandName, variations }) => {
+      variationRecord[brandName] = variations;
+    });
+
+    brandVariations = variationRecord;
+
+    logger.info(`[Brand Variations] Generated variations for ${variationResults.length} brands`);
+  } catch (error) {
+    logger.error('[Brand Variations] Failed to generate brand variations:', error);
+  }
+
+  // Stage 4: Extract brands from responses (70-90% of total progress)
+  await sendEvent({
+    type: 'stage',
+    stage: 'extracting-brands',
+    data: {
+      stage: 'extracting-brands',
+      progress: 70,
+      message: 'Extracting brand mentions from AI responses...'
+    } as ProgressData,
+    timestamp: new Date()
+  });
+
+  // Analyze competitors by provider with progress tracking
+  const { providerRankings, providerComparison } = await analyzeCompetitorsByProvider(
+    company, 
+    responses, 
+    competitors,
+    sendEvent
+  );
+
+  await sendEvent({
+    type: 'progress',
+    stage: 'extracting-brands',
+    data: {
+      stage: 'extracting-brands',
+      progress: 90,
+      message: 'Brand extraction complete'
+    } as ProgressData,
+    timestamp: new Date()
+  });
+
+  // Stage 5: Calculate scores (90-100% of total progress)
   await sendEvent({
     type: 'stage',
     stage: 'calculating-scores',
     data: {
       stage: 'calculating-scores',
-      progress: 0,
+      progress: 90,
       message: 'Calculating brand visibility scores...'
     } as ProgressData,
     timestamp: new Date()
   });
 
   // Analyze competitors from all responses
-  const competitorRankings = await analyzeCompetitors(company, responses, competitors);
+  let competitorRankings = await analyzeCompetitors(company, responses, competitors);
+
+  // Harmonize with provider-level detections: if a brand has 0 mentions across all providers,
+  // force its visibility score to 0% to avoid discrepancies (e.g., 0 mentions showing ~6%).
+  try {
+    const zeroMentionBrands = new Set<string>();
+    providerComparison.forEach((row) => {
+      const providersData = row?.providers || {};
+      const totalMentions = Object.values(providersData).reduce((sum, p) => sum + (p?.mentions || 0), 0);
+      if (totalMentions === 0) {
+        zeroMentionBrands.add(row.competitor);
+      }
+    });
+
+    if (zeroMentionBrands.size > 0) {
+      competitorRankings = competitorRankings.map(r =>
+        zeroMentionBrands.has(r.name)
+          ? { ...r, mentions: 0, visibilityScore: 0 }
+          : r
+      );
+    }
+  } catch (e) {
+    logger.warn('[AnalyzeCommon] Failed to harmonize zero-mention brands:', (e as Error)?.message);
+  }
+
+  // Recompute global visibility as average of provider scores for consistency
+  try {
+    competitorRankings = competitorRankings.map(r => {
+      // Find this brand in providerComparison
+      const providerRow = providerComparison.find(row => row.competitor === r.name);
+      if (!providerRow || !providerRow.providers) return r;
+
+      // Calculate average visibility score across all providers
+      const providerScores = Object.values(providerRow.providers)
+        .map((p) => p?.visibilityScore || 0)
+        .filter(score => typeof score === 'number' && !isNaN(score));
+      
+      if (providerScores.length === 0) return r;
+
+      const averageVisibility = providerScores.reduce((sum, score) => sum + score, 0) / providerScores.length;
+      
+      // Calculate total mentions across all providers for share of voice
+      const totalMentions = Object.values(providerRow.providers)
+        .reduce((sum, p) => sum + (p?.mentions || 0), 0);
+
+      return {
+        ...r,
+        mentions: totalMentions,
+        visibilityScore: Math.round(averageVisibility * 10) / 10,
+      };
+    });
+
+    // Recompute share of voice with the adjusted mentions
+    const totalMentionsAdjusted = competitorRankings.reduce((sum, c) => sum + c.mentions, 0);
+    competitorRankings = competitorRankings.map(c => ({
+      ...c,
+      shareOfVoice: totalMentionsAdjusted > 0 ? Math.round((c.mentions / totalMentionsAdjusted) * 1000) / 10 : 0,
+    }));
+
+    // Sort after adjustments
+    competitorRankings.sort((a, b) => b.visibilityScore - a.visibilityScore);
+  } catch (e) {
+    logger.warn('[AnalyzeCommon] Failed to recompute global visibility from providerComparison:', (e as Error)?.message);
+  }
 
   // Send scoring progress for each competitor
   for (let i = 0; i < competitorRankings.length; i++) {
@@ -344,13 +611,6 @@ export async function performAnalysis({
     });
   }
 
-  // Analyze competitors by provider
-  const { providerRankings, providerComparison } = await analyzeCompetitorsByProvider(
-    company, 
-    responses, 
-    competitors
-  );
-
   // Calculate final scores
   const scores = calculateBrandScores(responses, company.name, competitorRankings);
 
@@ -365,7 +625,7 @@ export async function performAnalysis({
     timestamp: new Date()
   });
 
-  // Stage 5: Finalize
+  // Stage 6: Finalize
   await sendEvent({
     type: 'stage',
     stage: 'finalizing',
@@ -377,7 +637,27 @@ export async function performAnalysis({
     timestamp: new Date()
   });
 
-  return {
+  logger.info(`[AnalyzeCommon] 🎯 Final analysis result:`, {
+    totalResponses: responses.length,
+    totalPrompts: analysisPrompts.length,
+    responsesPerPrompt: responses.length / Math.max(analysisPrompts.length, 1),
+    webSearchUsed: useWebSearch,
+    errors: errors.length
+  });
+  
+  if (responses.length > 0) {
+    logger.debug(`[AnalyzeCommon] ✅ Responses summary:`, 
+      responses.map(r => ({
+        provider: r.provider,
+        promptPreview: r.prompt.substring(0, 30) + '...',
+        brandMentioned: r.brandMentioned
+      }))
+    );
+  } else {
+    logger.error(`[AnalyzeCommon] ❌ No responses collected!`);
+  }
+
+  const analysisResult: AnalysisResult = {
     company,
     knownCompetitors: competitors,
     prompts: analysisPrompts,
@@ -386,9 +666,16 @@ export async function performAnalysis({
     competitors: competitorRankings,
     providerRankings,
     providerComparison,
+    sources: [],
     errors: errors.length > 0 ? errors : undefined,
     webSearchUsed: useWebSearch,
+    apiUsageSummary: apiUsageTracker.getSummary(),
+    brandVariations,
   };
+
+  analysisResult.sources = extractAnalysisSources(analysisResult);
+
+  return analysisResult;
 }
 
 /**

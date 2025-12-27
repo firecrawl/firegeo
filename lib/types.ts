@@ -67,6 +67,21 @@ export interface Company {
     competitors?: string[];
     ogImage?: string;
     favicon?: string;
+    // Additional metadata from scraping
+    ogTitle?: string;
+    ogDescription?: string;
+    metaKeywords?: string[];
+    rawMetadata?: Record<string, unknown>;
+  };
+  // Business profile
+  businessProfile?: {
+    businessType: string;
+    marketSegment: string;
+    targetCustomers: string;
+    primaryMarkets: string[];
+    technologies: string[];
+    businessModel: string;
+    confidenceScore: number;
   };
 }
 
@@ -79,7 +94,7 @@ export interface AIProvider {
 export interface BrandPrompt {
   id: string;
   prompt: string;
-  category: 'ranking' | 'comparison' | 'alternatives' | 'recommendations';
+  category: 'ranking' | 'comparison' | 'alternatives' | 'recommendations' | 'custom';
 }
 
 export interface AIResponse {
@@ -93,27 +108,47 @@ export interface AIResponse {
   sentiment: 'positive' | 'neutral' | 'negative';
   confidence: number;
   timestamp: Date;
+  webSearchSources?: Array<{ title?: string; url: string; snippet?: string }>; // Sources from web search
+  brandVariations?: Record<string, BrandVariation>;
   // Enhanced detection information
   detectionDetails?: {
     brandMatches?: {
       text: string;
       index: number;
       confidence: number;
+      snippet?: string;
     }[];
     competitorMatches?: Map<string, {
       text: string;
       index: number;
       confidence: number;
+      snippet?: string;
     }[]> | Record<string, {
       text: string;
       index: number;
       confidence: number;
+      snippet?: string;
     }[]>;
   };
 }
 
+export interface AnalysisSource {
+  id?: string;
+  analysisId?: string;
+  provider?: string;
+  prompt?: string;
+  domain?: string;
+  url?: string;
+  title?: string;
+  sourceType?: string;
+  metadata?: Record<string, unknown> | null;
+  rank?: number;
+  createdAt?: string;
+}
+
+
 export interface CompanyRanking {
-  position: number;
+  position: number | null;
   company: string;
   reason?: string;
   sentiment?: 'positive' | 'neutral' | 'negative';
@@ -123,6 +158,7 @@ export interface BrandAnalysis {
   company: Company;
   prompts: BrandPrompt[];
   responses: AIResponse[];
+  brandVariations?: Record<string, BrandVariation>;
   competitors: CompetitorRanking[];
   providerRankings?: ProviderSpecificRanking[];
   providerComparison?: ProviderComparisonData[];
@@ -145,13 +181,16 @@ export type SSEEventType =
   | 'start'
   | 'progress'
   | 'stage'
-  | 'competitor-found'
+  | 'competitor-found' // Legacy event type, kept for backward compatibility
   | 'prompt-generated'
   | 'analysis-start'
   | 'analysis-progress'
   | 'analysis-complete'
   | 'scoring-start'
   | 'scoring-complete'
+  | 'brand-extraction-start'
+  | 'brand-extraction-progress'
+  | 'brand-extraction-complete'
   | 'partial-result'
   | 'complete'
   | 'error';
@@ -165,9 +204,11 @@ export interface SSEEvent<T = unknown> {
 
 export type AnalysisStage = 
   | 'initializing'
-  | 'identifying-competitors'
+  | 'identifying-competitors' // Legacy stage, kept for backward compatibility
+  | 'generating-brand-variations'
   | 'generating-prompts'
   | 'analyzing-prompts'
+  | 'extracting-brands'
   | 'calculating-scores'
   | 'finalizing';
 
@@ -220,6 +261,15 @@ export interface ErrorData {
   code?: string;
   stage: AnalysisStage;
   retryable?: boolean;
+}
+
+export interface BrandExtractionProgressData {
+  stage: 'extracting-brands';
+  provider: string;
+  responseIndex: number;
+  totalResponses: number;
+  progress: number;
+  message: string;
 }
 
 // Progress callback type for AI utils
@@ -282,3 +332,9 @@ export const PROMPT_TEMPLATES = {
     "Which {industry} platform offers the best value?",
   ],
 }; 
+
+export interface BrandVariation {
+  original: string;
+  variations: string[];
+  confidence: number;
+} 

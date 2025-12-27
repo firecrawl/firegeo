@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Check, Loader2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/routing';
+import { useTranslations } from 'next-intl';
 
 interface StaticProduct {
   id: string;
@@ -27,6 +28,7 @@ interface StaticPricingTableProps {
 export default function StaticPricingTable({ products }: StaticPricingTableProps) {
   const [loadingProductId, setLoadingProductId] = useState<string | null>(null);
   const router = useRouter();
+  const t = useTranslations();
 
   const handleSignup = async (productId: string) => {
     setLoadingProductId(productId);
@@ -123,11 +125,11 @@ export default function StaticPricingTable({ products }: StaticPricingTableProps
                   ) : (
                     <>
                       <div className="flex items-center justify-between w-full transition-transform duration-300 group-hover:-translate-y-[150%]">
-                        <span>Get Started</span>
+                        <span>{t('pricing.getStarted')}</span>
                         <span className="text-sm">→</span>
                       </div>
                       <div className="flex items-center justify-between w-full absolute inset-x-0 px-4 translate-y-[150%] transition-transform duration-300 group-hover:translate-y-0">
-                        <span>Get Started</span>
+                        <span>{t('pricing.getStarted')}</span>
                         <span className="text-sm">→</span>
                       </div>
                     </>

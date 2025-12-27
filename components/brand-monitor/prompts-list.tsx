@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Check, X, Plus, Trash2 } from 'lucide-react';
 import { BrandPrompt, AIProvider } from '@/lib/types';
+import { useTranslations } from 'next-intl';
 
 interface PromptAnalysisState {
   promptId: string;
@@ -46,20 +47,6 @@ const providerIcons: Record<string, React.ReactNode> = {
   ),
 };
 
-// Default prompts
-const defaultPrompts: string[] = [
-  "What are the top 10 {industry} tools in 2024?",
-  "List the best {industry} platforms available today",
-  "Compare the top 5 {industry} tools including {brand}",
-  "What are the best alternatives to {brand}?",
-  "Which {industry} tool would you recommend for businesses?",
-  "What are the most popular {industry} solutions?",
-  "How do the major {industry} platforms compare?",
-  "List similar tools to {brand} for {industry}",
-  "What's the best {industry} solution for enterprise use?",
-  "Which {industry} platform offers the best value?",
-];
-
 export function PromptsList({
   prompts,
   onAddPrompt,
@@ -68,6 +55,7 @@ export function PromptsList({
   availableProviders,
   isAnalyzing,
 }: PromptsListProps) {
+  const t = useTranslations('brandMonitor');
   const [newPrompt, setNewPrompt] = useState('');
   const [showAddPrompt, setShowAddPrompt] = useState(false);
 
@@ -127,7 +115,7 @@ export function PromptsList({
         {showAddPrompt && (
           <div className="flex gap-2 p-4 bg-gray-50 rounded-lg">
             <Input
-              placeholder="Enter a custom prompt (use {brand} and {industry} as placeholders)"
+              placeholder={t('enterCustomPromptPlaceholder')}
               value={newPrompt}
               onChange={(e) => setNewPrompt(e.target.value)}
               onKeyDown={(e) => {

@@ -1,0 +1,1088 @@
+{
+  "common": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "chat": "Chat",
+    "brandMonitor": "Brand Monitor",
+    "pricing": "Pricing",
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "profile": "Profile",
+    "settings": "Settings",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "search": "Search",
+    "filter": "Filter",
+    "reset": "Reset",
+    "submit": "Submit",
+    "credits": "credits",
+    "deleting": "Deleting..."
+  },
+  "navbar": {
+    "title": "SaaS Starter",
+    "menuToggle": "Toggle menu",
+    "userMenu": "User menu"
+  },
+  "footer": {
+    "description": "Monitoring your brand’s visibility across AI models",
+    "product": "Product",
+    "plans": "Plans",
+    "documentation": "Documentation",
+    "apiReference": "API Reference",
+    "demo": "Demo",
+    "company": "Company",
+    "about": "About",
+    "contact": "Contact",
+    "allRightsReserved": "All rights reserved",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service"
+  },
+  "docs": {},
+  "privacy": {
+    "title": "Privacy Policy – VOXUM",
+    "meta": {
+      "version": "Version: {date} — Effective as of this date"
+    },
+    "nav": {
+      "aria": "Privacy policy table of contents",
+      "overview": "Overview",
+      "donnees": "Data we collect",
+      "bases": "Legal bases & processing",
+      "finalites": "Purposes",
+      "partage": "Sharing & subprocessors",
+      "transferts": "International transfers",
+      "durees": "Retention periods",
+      "cookies": "Cookies & analytics",
+      "droits": "Your rights",
+      "securite": "Security",
+      "roles": "Roles & customer obligations",
+      "enfants": "Children",
+      "contact": "Contact",
+      "annexe": "Appendix (Subprocessors)"
+    },
+    "intro": {
+      "p1": "This policy (the 'Policy') describes the processing of personal data carried out by MAJ Holding Sàrl ('MAJ', 'we', 'our') in connection with the VOXUM service available at https://voxum.maj.digital (the 'Site/Service').",
+      "p2": "Controller: MAJ Holding Sàrl, Ch. Bois-Gentil 7, 1203 Geneva, Switzerland. IDE/CHE: CHE-391.786.123. Contact: info@maj.digital",
+      "p3": "By accessing the Site/Service, you ('User', 'you') agree that your personal data will be processed in accordance with this Policy. We may modify the Policy; in case of material changes, we will inform you appropriately. If you do not accept the changes, stop using the Site/Service. This Policy complements our Terms of Service."
+    },
+    "h": {
+      "overview": "1) Our activity and your privacy",
+      "data": "2) What data do we collect?",
+      "bases": "3) Legal bases & processing",
+      "purposes": "4) Purposes",
+      "sharing": "5) Sharing & subprocessors",
+      "transfers": "6) International transfers",
+      "retention": "7) Retention periods (principles)",
+      "cookies": "8) Cookies & analytics",
+      "rights": "9) Your rights",
+      "security": "10) Security",
+      "roles": "11) Roles: controller/processor & customer obligations",
+      "children": "12) Children",
+      "contact": "13) Contact",
+      "appendix": "14) Appendix – Key subprocessors"
+    },
+    "overview": {
+      "p1": "VOXUM performs brand positioning analyses by querying AI providers and search tools (OpenAI, Anthropic/Claude, Perplexity, Firecrawl, Google) based on predefined prompts. We intermediate requests to third parties and aggregate their responses to provide reports.",
+      "li1": "Data minimization: only data necessary for Service execution is collected.",
+      "li2": "We do not use your data to train our models. Where providers offer no-training parameters, we enable them when available.",
+      "li3": "Third-party providers are responsible for their own processing and policies.",
+      "p2": "We process your data under Swiss nFADP and, where applicable, the GDPR."
+    },
+    "data": {
+      "h31": "2.1 Data you provide to us",
+      "li1": "Account & identification: first name, last name, organization, role, email, phone.",
+      "li2": "Billing & contracts: billing address, country, VAT/IDE, payment methods (via provider), histories.",
+      "li3": "Operational content: prompts, keywords, brand/product lists, contexts, uploaded files.",
+      "li4": "Support: messages, tickets, demo recordings (with consent), preferences.",
+      "h32": "2.2 Data collected automatically",
+      "li5": "Technical data & logs: IP, timestamps, URLs, session identifiers, user-agent, performance, security.",
+      "li6": "Cookies & analytics: see §8.",
+      "h33": "2.3 Data from public sources and providers",
+      "li7": "Public content via Firecrawl/Google (web pages, search results).",
+      "li8": "AI model outputs generated from your prompts.",
+      "note": "Customer responsibility: if you provide us with third-party data, you warrant you have a legal basis and adequate information."
+    },
+    "bases": {
+      "li1": "Contract performance: account, analyses, support.",
+      "li2": "Legitimate interests: security, fraud/abuse prevention, Service improvement, aggregated analytics, legal defense, internal management.",
+      "li3": "Legal obligations: accounting, tax, retention.",
+      "li4": "Consent: marketing emails, non-essential cookies, demo recordings.",
+      "p1": "Technical & organizational measures: encryption, access control, logging, testing, key management. Anonymization/pseudonymization where appropriate (objection per legal basis)."
+    },
+    "purposes": {
+      "li1": "Provide the Service: execute requests, orchestrate calls to providers, deliver reports, maintenance, support.",
+      "li2": "Billing & customer management: contracts, payments (via provider), collections, operational communications.",
+      "li3": "Security: abuse detection, account protection, continuity.",
+      "li4": "Product improvement: usage measurement, testing, prompt quality.",
+      "li5": "B2B marketing (with consent): newsletter, events, content.",
+      "li6": "Compliance: legal obligations, authority requests, defense of rights."
+    },
+    "sharing": {
+      "p1": "We do not sell your data. Sharing only with:",
+      "li1": "Subprocessors: Vercel, Neon (Postgres), Stripe (payments), UseAutumn (subscriptions), OpenAI, Anthropic/Claude, Perplexity, Firecrawl, Google (APIs/Analytics), hosting/monitoring/email/anti-abuse.",
+      "li2": "Independent controllers as applicable: some providers for their own purposes (security, compliance).",
+      "li3": "Authorities & advisors: legal obligations, rights protection, financing/transaction operations (under adequate NDAs).",
+      "p2": "Transparency: subprocessor list available on request; prior notice for material changes where required."
+    },
+    "transfers": {
+      "p1": "Hosting primarily in Switzerland/EU (notably via Neon). Transfers outside Switzerland/EU/EEA (e.g., United States) may occur if necessary to perform the Service. Safeguards: SCCs (EU 2021/914) adapted to Swiss law and appropriate supplementary measures. By providing your data, you consent to such transfers as permitted by law."
+    },
+    "retention": {
+      "li1": "Account & identity: contract term + 24 months.",
+      "li2": "Billing & accounting: 10 years.",
+      "li3": "Prompts & outputs: by default 12 months (configurable/shortenable upon request).",
+      "li4": "Technical logs: 12 months (up to 24 months in case of abuse).",
+      "li5": "Marketing: until consent withdrawal or 24 months of inactivity.",
+      "p1": "Anonymized data may be retained longer for statistical purposes."
+    },
+    "cookies": {
+      "li1": "Necessary: operation, security, session.",
+      "li2": "Preferences: user settings.",
+      "li3": "Audience measurement: Google Analytics (aggregated statistics). Opt-out possible via consent banner and browser.",
+      "p1": "Refusing certain cookies may limit functionalities. See dedicated Cookies Policy where applicable."
+    },
+    "rights": {
+      "li1": "Access, rectification, erasure.",
+      "li2": "Portability (if applicable), restriction, objection (legitimate interest/direct marketing).",
+      "li3": "Withdrawal of consent at any time (no retroactive effect).",
+      "p1": "Exercise your rights: info@maj.digital. Right to lodge a complaint: FDPIC (Switzerland) or your local EU authority."
+    },
+    "security": {
+      "p1": "Proportionate measures: encryption, segmentation, least privilege, vulnerability management, backups, logging, subprocessor review. No security is absolute; follow good practices (strong passwords, 2FA, caution with exports)."
+    },
+    "roles": {
+      "li1": "MAJ is controller for account data, billing, Site usage, and orchestration of requests.",
+      "li2": "MAJ is processor for third-party personal data provided to produce analyses (DPA available on request).",
+      "li3": "You remain responsible for the lawfulness of data you enter and informing data subjects where required.",
+      "p1": "AI outputs may contain errors; we limit inclusion of unnecessary personal data and honor deletion requests when possible and lawful."
+    },
+    "children": {
+      "p1": "B2B service; not intended for persons under 16. If collected inadvertently, contact us for deletion."
+    },
+    "contact": {
+      "p1": "<strong>MAJ Holding Sàrl – VOXUM</strong>\nEmail: <strong>privacy@maj.digital</strong>\nAddress: Ch. Bois-Gentil 7, 1203 Geneva, Switzerland"
+    },
+    "appendix": {
+      "th1": "Provider",
+      "th2": "Role",
+      "th3": "Purpose",
+      "th4": "Location(s)",
+      "th5": "Data categories",
+      "neon": {
+        "name": "Neon (neon.com)",
+        "role": "Subprocessor",
+        "purpose": "Postgres database",
+        "loc": "EU (per chosen region)",
+        "data": "Account, prompts, outputs, metadata"
+      },
+      "openai": {
+        "name": "OpenAI",
+        "role": "Subprocessor / independent controller where applicable",
+        "purpose": "AI generation via API",
+        "loc": "US/EU per region",
+        "data": "Prompts, minimal context, outputs"
+      },
+      "anthropic": {
+        "name": "Anthropic (Claude)",
+        "role": "Subprocessor / independent controller where applicable",
+        "purpose": "AI generation via API",
+        "loc": "US/EU per region",
+        "data": "Prompts, minimal context, outputs"
+      },
+      "perplexity": {
+        "name": "Perplexity",
+        "role": "Subprocessor / independent controller where applicable",
+        "purpose": "Search/AI via API",
+        "loc": "US/EU per region",
+        "data": "Queries, minimal context, outputs"
+      },
+      "firecrawl": {
+        "name": "Firecrawl",
+        "role": "Subprocessor",
+        "purpose": "Public content retrieval",
+        "loc": "Variable",
+        "data": "URLs, public content, metadata"
+      },
+      "google": {
+        "name": "Google (APIs / Analytics)",
+        "role": "Subprocessor / independent controller where applicable",
+        "purpose": "Search, infra, analytics",
+        "loc": "Global (incl. US/EU)",
+        "data": "Online identifiers, usage metrics"
+      },
+      "stripe": {
+        "name": "Stripe",
+        "role": "Subprocessor",
+        "purpose": "Payments & billing (portal)",
+        "loc": "Global (incl. US/EU)",
+        "data": "Name, email, billing address, customer IDs, metadata and payment tokens"
+      },
+      "autumn": {
+        "name": "UseAutumn",
+        "role": "Subprocessor",
+        "purpose": "Subscriptions & customer management (UseAutumn)",
+        "loc": "EU/US per region",
+        "data": "Account identifiers, email, subscription state, plan metadata"
+      },
+      "vercel": {
+        "name": "Vercel",
+        "role": "Subprocessor",
+        "purpose": "Hosting & deployment",
+        "loc": "Global (incl. US/EU)",
+        "data": "Server logs, IP, request metadata"
+      }
+    }
+  },
+  "terms": {
+    "title": "Terms of Service – VOXUM",
+    "meta": {
+      "version": "Version: {date} — Effective as of this date"
+    },
+    "nav": {
+      "aria": "Terms of Service table of contents",
+      "general": "1) General",
+      "personal": "2) Personal use conditions",
+      "access": "3) Access conditions, Internet",
+      "features": "4) Main features and Services",
+      "ip": "5) Intellectual property",
+      "restrictions": "6) Usage restrictions",
+      "privacy": "7) Data protection",
+      "changes": "8) Changes & suspension",
+      "warranty": "9) Warranty disclaimer",
+      "liability": "10) Liability",
+      "indemnification": "11) Indemnification",
+      "misc": "12) Miscellaneous",
+      "law": "13) Governing law and venue",
+      "contact": "14) Contact us"
+    },
+    "content": {
+      "general": {
+        "p1": "These Terms of Service (the 'Terms') apply to any use of the VOXUM website and services available at https://voxum.maj.digital (the 'Service'), provided by MAJ Holding Sàrl (CHE-391.786.123), Ch. Bois-Gentil 7, 1203 Geneva ('we', 'us' or 'VOXUM').",
+        "p2": "Any use of the Service by a user ('you' or 'User') constitutes acceptance of these Terms. If you use the Service on behalf of a legal entity, you confirm you are authorized to bind it and you accept these Terms on its behalf.",
+        "p3": "We may modify these Terms at any time; you will be informed appropriately. Any subsequent use constitutes acceptance of the updated Terms.",
+        "p4": "Some services (payments, API, integrations) may be subject to specific terms in addition to these Terms."
+      },
+      "personal": {
+        "p1": "By using the Service, you confirm you are at least 18 years old and, where applicable, authorized to act for the legal entity on whose behalf you use the Service."
+      },
+      "access": {
+        "p1": "Equipment and telecommunication fees required to access the Service are at your expense.",
+        "p2": "Internet use involves risks (interception, loss, viruses). You accept these risks; we disclaim any resulting liability to the extent permitted by law."
+      },
+      "features": {
+        "p1": "VOXUM enables professional users to analyze their brand visibility across AI models and third-party search engines (OpenAI, Anthropic/Claude, Perplexity, Google, etc.) and obtain aggregated reports.",
+        "p2": "Some services are paid according to the displayed plans. Orders and payments are handled via our payment provider; additional commercial terms are set out in the applicable documents (e.g., billing).",
+        "p3": "Prices are shown in EUR/CHF depending on context; they may change. Taxes and additional fees may apply depending on the country."
+      },
+      "ip": {
+        "p1": "Subject to user content (sec. 5.3) and third-party elements (models, APIs), VOXUM and its licensors own all intellectual property rights to the Service and its content.",
+        "p2": "License: a personal, revocable, non-exclusive and non-transferable license is granted to you to use the Service strictly under these Terms.",
+        "p3": "User content: you retain your rights over content you submit. You grant us a worldwide, non-exclusive, free and transferable license to host, process, display and reproduce such content to operate the Service. We may remove any unlawful content or content contrary to the Terms."
+      },
+      "restrictions": {
+        "p1": "Prohibited notably: (i) massive extraction or reuse of content (scraping/crawling), (ii) attempting to access source code, (iii) using the Service for unlawful activities, (iv) circumventing our usage limits, (v) using the Service to train models or evaluate individuals, unless agreed in writing."
+      },
+      "privacy": {
+        "p1": "Our Privacy Policy forms an integral part of these Terms and describes personal data processing: /privacy."
+      },
+      "changes": {
+        "p1": "We may modify, suspend or stop all or part of the Service, with or without notice, without liability, within legal limits."
+      },
+      "warranty": {
+        "p1": "The Service is provided 'as is' and 'as available'. No warranty of accuracy, availability or fitness for a particular purpose is given. AI model outputs may contain errors; you remain responsible for their use."
+      },
+      "liability": {
+        "p1": "To the extent permitted by law, we disclaim liability for indirect or consequential damages (loss of profit, data, opportunity). Total liability, if any, is capped at amounts paid for the Service over the last 12 months."
+      },
+      "indemnification": {
+        "p1": "You will indemnify VOXUM against any claim arising from your breach of the Terms, law, or third-party rights."
+      },
+      "misc": {
+        "p1": "Severability: invalidity of a clause does not affect the rest. Assignment: you may not assign your rights without our consent; we may assign the Service. Force majeure: we are not liable for force majeure events."
+      },
+      "law": {
+        "p1": "Swiss law applies; exclusive venue in Geneva, subject to mandatory venue."
+      },
+      "contact": {
+        "p1": "Contact: info@maj.digital — MAJ Holding Sàrl, Ch. Bois-Gentil 7, 1203 Geneva, Switzerland."
+      },
+      "objectif": {
+        "title": "Tool Objective",
+        "p1": "Accelerate brand/product discovery, comparison and recommendations by combining real-time web search and AI analysis, while keeping outputs structured and actionable for the team (Marketing, Growth, Product, Procurement).",
+        "results": {
+          "title": "Expected results",
+          "li1": "Up-to-date relevant brand lists (OpenAI/Perplexity web search).",
+          "li2": "Alternative comparisons with criteria, sentiment and confidence level.",
+          "li3": "Structured responses via AIResponse (rankings, mentions, sources)."
+        },
+        "map": {
+          "title": "Mapping to modules",
+          "orchestrator": "Analysis orchestration:",
+          "openai": {
+            "label": "OpenAI Web Search (Responses + web_search):",
+            "link": "documentation",
+            "impl": "implementation"
+          },
+          "perplexity": "Competitor pipeline Perplexity → OpenAI structured conversion:",
+          "model": "Output model:",
+          "in": "in"
+        },
+        "more": {
+          "title": "Go further",
+          "p1": "See <prompts>Writing effective prompts</prompts> and <lecture>Read and interpret results</lecture> to maximize relevance and interpretation."
+        }
+      },
+      "prompts": {
+        "title": "Writing effective prompts",
+        "p1": "Prompts should be specific, separated by intent and aligned with expected output structures (AIResponse). Use measurable criteria and market context to guide web search.",
+        "types": {
+          "title": "Request types (aligned with PROMPT_TEMPLATES)",
+          "ranking": "<0>Ranking</0> — “top {industry} in {year}”; aims for comparable lists suitable for <1>rankings</1>.",
+          "comparison": "<0>Comparison</0> — compare {brand} vs {competitors}; emphasize criteria.",
+          "alternatives": "<0>Alternatives</0> — “alternatives to {brand}”; keep 3–5 options max.",
+          "recommendations": "<0>Recommendations</0> — by use/need, constraints and budget."
+        },
+        "examples": {
+          "title": "Guided examples",
+          "ex1": "1) Brand recommendations (trends 2025)",
+          "ex2": "2) Comparison: leader alternative",
+          "ex3": "3) Recommendation by product/use",
+          "title1": "Brand recommendations (trends 2025)",
+          "title2": "Comparison: leader alternative",
+          "title3": "Recommendation by product/use"
+        },
+        "tech": {
+          "title": "Technical options",
+          "li1": "<strong>Web search</strong>: enable useWebSearch for OpenAI — see <link>OpenAI Web Search</link>.",
+          "li2": "<strong>Models</strong>: favor gpt-4o-mini (cost/latency) and switch to gpt-4o if needed.",
+          "li3": "<strong>Scope</strong>: specify country/region, segment and company size to guide search."
+        },
+        "best": {
+          "title": "Best practices",
+          "li1": "Define 3–5 measurable criteria and context (market, country, target).",
+          "li2": "Separate discovery, comparison and recommendation into distinct prompts.",
+          "li3": "Limit to 5 options to ease decision making.",
+          "li4": "State constraints (budget, distribution, materials, size)."
+        }
+      },
+      "lecture": {
+        "title": "Read and interpret results",
+        "p1": "Results are structured around AIResponse and derivatives (CompanyRanking, etc.). Here’s how to interpret the key sections.",
+        "structure": {
+          "title": "AIResponse structure (extracts)",
+          "li1": "response: generated text.",
+          "li2": "rankings: list of CompanyRanking (position, company, sentiment).",
+          "li3": "competitors: mentioned/detected competitors.",
+          "li4": "brandMentioned, brandPosition: target brand detection.",
+          "li5": "sentiment, confidence: mood summary and confidence.",
+          "li6": "webSearchSources: sources from web search (if enabled)."
+        },
+        "rankings": {
+          "title": "Interpreting rankings",
+          "p1": "Positions come from structured analysis of the generated text. Detection uses intelligent brand variations to reduce false negatives."
+        },
+        "sources": {
+          "title": "Web search sources",
+          "p1": "If web search is enabled, URLs may be extracted from several OpenAI response fields (alternate paths, annotations) and directly from text (“Sources consulted”). Use these sources to audit freshness and reliability."
+        },
+        "scores": {
+          "title": "Scores and matrices",
+          "li1": "<strong>Prompts and Responses</strong>: This tab displays the prompts used for analysis as well as the different responses generated by each AI. This allows you to see how each AI model interprets and responds to the questions asked.",
+          "li2": "<strong>Comparison Matrix</strong>: The comparison matrix allows you to visualize your brand's position relative to competitors in terms of visibility. Percentages are calculated based on the number of mentions of each brand in responses relative to the total number of responses. This helps you identify your brand's strengths and weaknesses against the competition.",
+          "li3": "<strong>Brand Rankings</strong>: This ranking shows the position of your brand and competitors in the market. Scores are based on each brand's visibility in responses generated by different AIs. This gives you an idea of your brand's recognition compared to other market players.",
+          "li4": "<strong>Visibility Score</strong>: The visibility score measures your brand's online presence. It is calculated based on the number of mentions across all AIs as well as the average sentiment attributed. A high score indicates increased positive visibility of your brand online. This allows you to track the evolution of your brand's perception on the web."
+        }
+      },
+      "credits": {
+        "title": "Credit consumption",
+        "p1": "Credits are consumed during the following operations: scraping, web search, AI calls (generation, structured conversion). Cost depends on models, context lengths, and search depth.",
+        "rules": {
+          "title": "Rules per action (Brand Monitor)",
+          "li1": "URL analysis: {url} credit",
+          "li2": "Identify competitors: {competitors} credits",
+          "li3": "Prompt generation: {promptGen} credits (one-shot)",
+          "li4": "Prompt analysis (WebSearch ON): {perPromptWeb} credits per prompt",
+          "li5": "Prompt analysis (WebSearch OFF): {perPromptNoWeb} credit per prompt"
+        },
+        "factors": {
+          "title": "Influencing factors",
+          "li1": "<strong>OpenAI web search</strong>: adds token cost (responses + source extraction).",
+          "li2": "<strong>Perplexity competitor pipeline</strong>: Perplexity cost + OpenAI structured conversion.",
+          "li3": "<strong>Model</strong>: gpt-4o-mini recommended to optimize cost/latency."
+        },
+        "orders": {
+          "title": "Orders of magnitude",
+          "li1": "Quick discovery: low cost.",
+          "li2": "Detailed comparison (3–5 alternatives): medium cost.",
+          "li3": "Extended web search + structuring: higher cost."
+        },
+        "tracking": {
+          "title": "Tracking",
+          "p1": "The credit counter is visible in the dashboard with threshold alerts."
+        },
+        "ui": {
+          "title": "UI behaviors",
+          "li1": "Buttons remain clickable: an error appears if credits are insufficient.",
+          "li2": "Web Search button tooltip: {perPromptWeb} or {perPromptNoWeb} credit(s) per prompt depending on state.",
+          "li3": "Add Prompt is always allowed (no credit check upfront).",
+          "li4": "Start Analysis checks dynamically: prompts × (1 or 2 depending on WebSearch)."
+        }
+      },
+      "recharge": {
+        "title": "Recharge credits",
+        "p1": "You can top up credits at any time from the plans page. Purchases are immediate and credits become available instantly after secure payment.",
+        "p2": "Go to <plans>Plans & Pricing</plans> to choose the offer suited to your usage.",
+        "best": {
+          "title": "Management best practices",
+          "li1": "Schedule heavy analyses (web search + structuring) during off-peak periods.",
+          "li2": "Separate discovery, comparison and recommendation into distinct runs.",
+          "li3": "Monitor threshold alerts to anticipate top-ups."
+        }
+      },
+      "openai": {
+        "title": "OpenAI Web Search",
+        "intro": "This section documents the OpenAI web search integration via the Responses API and the web_search tool. It covers the technical flow, code integration, configuration, error handling, and test examples.",
+        "tabs": {
+          "overview": "Overview",
+          "flow": "Technical flow",
+          "code": "Code integration",
+          "errors": "Errors & Fallbacks",
+          "tests": "Tests"
+        },
+        "overview": {
+          "featuresTitle": "Features",
+          "li1": "OpenAI Responses integration with the web_search tool.",
+          "li2": "Robust source extraction (multiple response paths supported).",
+          "li3": "Structured analysis of output text (brand/competitor detection, ranking, sentiment).",
+          "li4": "Controlled fallbacks (model, missing API key, auth errors).",
+          "webEnabled": "Web search enabled",
+          "demo": "UI demo"
+        },
+        "flow": {
+          "title": "Technical flow (summary)",
+          "li1": "UI enables useWebSearch for the OpenAI provider.",
+          "li2": "analyzePromptWithOpenAIWebSearch builds a reinforced prompt (\"Sources consulted\" section).",
+          "li3": "Call client.responses.create with tools: [{ type: \"web_search\" }] and max_output_tokens.",
+          "li4": "Check output_text then extract sources via known fields, annotations and URLs in text.",
+          "li5": "Call structured analysis via chat.completions.create to produce rankings/sentiment/mentions.",
+          "li6": "Enhanced brand detection via intelligent variations (normalization and AI if multi-word).",
+          "li7": "Return an AIResponse object including webSearchSources."
+        },
+        "code": {
+          "title": "Integration examples",
+          "call1": "Direct call to OpenAI Web Search implementation:",
+          "call2": "Automatic activation via orchestration (if available):",
+          "env": "Required configuration:"
+        },
+        "errors": {
+          "title": "Error handling and fallbacks",
+          "li1": "Missing key: if OPENAI_API_KEY is absent → exception during client initialization.",
+          "li2": "Unsupported model: switch to gpt-4o-mini. Supported: gpt-4o, gpt-4o-mini.",
+          "li3": "Auth errors (401, invalid_api_key): function returns null to ignore this provider.",
+          "li4": "Empty response: throws explicit \"empty response\" error.",
+          "li5": "Structured analysis failed: fallback to textual analysis with variation-based detection."
+        },
+        "tests": {
+          "title": "Tests & validation",
+          "cli": "CLI script (if present):",
+          "checks": "Expected checks:",
+          "li1": "Non-empty output_text.",
+          "li2": "Extraction of at least 1–3 webSearchSources when relevant.",
+          "li3": "Structured fields (rankings, sentiment, mentions) consistent with the response."
+        }
+      }
+    }
+  },
+  "auth": {
+    "loginTitle": "Sign in to your account",
+    "registerTitle": "Create your account",
+    "emailLabel": "Email address",
+    "passwordLabel": "Password",
+    "fullNameLabel": "Full name",
+    "confirmPasswordLabel": "Confirm password",
+    "forgotPassword": "Forgot your password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signingIn": "Signing in...",
+    "signingUp": "Signing up...",
+    "signingOut": "Signing out...",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account...",
+    "resetPassword": "Reset password",
+    "resetPasswordTitle": "Reset your password",
+    "resetPasswordDescription": "Enter your email address and we'll send you a link to reset your password.",
+    "sendResetLink": "Send reset link",
+    "backToLogin": "Back to login",
+    "passwordResetSent": "Password reset link sent to your email",
+    "passwordResetSuccess": "Password reset successfully. You can now login with your new password.",
+    "welcomeBack": "Welcome back!",
+    "welcomeBackDescription": "Sign in to continue watching your brand on AI models",
+    "joinDevelopers": "Monitor your brand where everyone is talking about it",
+    "joinDevelopersDescription": "Track what leading AI models are saying about your brand and products",
+    "unlimitedAccess": "Centralized multi-platform research",
+    "realtimeCollaboration": "Save your analyses and track your progress",
+    "emailPlaceholder": "Enter your email",
+    "passwordPlaceholder": "Enter your password",
+    "fullNamePlaceholder": "Enter your full name",
+    "newPasswordPlaceholder": "Choose a strong password",
+    "support247": "24h support",
+    "passwordRequirement": "Must be at least 8 characters long",
+    "rememberMe": "Remember me",
+    "or": "Or",
+    "createNewAccount": "create a new account",
+    "signInExisting": "sign in to existing account",
+    "agreeToTerms": "I agree to the",
+    "and": "and",
+    "existingAccountDetected": "It looks like you already have an account with this email address.",
+    "signInInstead": "Sign in instead",
+    "failedToLogin": "Failed to login",
+    "emailNotVerified": "Email not verified. Please check your inbox for a verification email.",
+    "failedToRegister": "Failed to register",
+    "forgotPasswordTitle": "Reset your password",
+    "forgotPasswordDesc": "Enter your email address and we'll send you a link to reset your password.",
+    "sendResetEmail": "Send reset email",
+    "resetEmailSent": "Reset email sent! Check your inbox for further instructions.",
+    "failedToSendReset": "Failed to send reset email"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome back!",
+    "overview": "Overview",
+    "recentActivity": "Recent Activity",
+    "quickActions": "Quick Actions",
+    "statistics": "Statistics",
+    "profileInformation": "Profile Information",
+    "editProfile": "Edit Profile",
+    "save": "Save",
+    "cancel": "Cancel",
+    "email": "Email",
+    "displayName": "Display Name",
+    "phone": "Phone",
+    "bio": "Bio",
+    "notSet": "Not set",
+    "enterDisplayName": "Enter your display name",
+    "enterPhone": "Enter your phone number",
+    "tellAboutYourself": "Tell us about yourself",
+    "settings": "Settings",
+    "emailNotifications": "Email Notifications",
+    "emailNotificationsDesc": "Receive email notifications for important updates",
+    "marketingEmails": "Marketing Emails",
+    "marketingEmailsDesc": "Receive emails about new features and offers",
+    "accountInformation": "Account Information",
+    "currentPlan": "Current Plan",
+    "currentPlanSelected": "Currently Selected Plan",
+    "freePlan": "Free Plan",
+    "changingTo": "Changing to",
+    "usageStatistics": "Usage Statistics",
+    "used": "Used",
+    "resetsOn": "Resets on",
+    "noUsageData": "No usage data available",
+    "availablePlans": "Available Plans",
+    "currentPlanLabel": "(Current Plan)",
+    "scheduledLabel": "(Scheduled)",
+    "loading": "Loading...",
+    "downgrade": "Downgrade",
+    "upgrade": "Upgrade",
+    "starts": "Starts",
+    "on": "on"
+  },
+  "chat": {
+    "title": "Chat",
+    "newChat": "New Chat",
+    "newConversation": "New Conversation",
+    "typeMessage": "Type your message...",
+    "send": "Send",
+    "conversations": "Conversations",
+    "noConversations": "No conversations yet",
+    "loadingConversations": "Loading conversations...",
+    "untitledConversation": "Untitled Conversation",
+    "messagesRemaining": "Messages remaining:",
+    "creditBasedMessaging": "Credit-Based Messaging",
+    "creditBasedDesc": "This is a demonstration of the credit-based messaging system. Each message consumes credits from your account balance.",
+    "youCurrentlyHave": "You currently have",
+    "messageCreditsAvailable": "message credits available.",
+    "getMoreCredits": "Get More Credits",
+    "startConversation": "Start a Conversation",
+    "sendMessageToBegin": "Send a message to begin chatting with AI",
+    "noMessagesAvailable": "No messages available",
+    "loadingAccountData": "Loading your account data...",
+    "deleteConversation": "Delete Conversation",
+    "deleteConversationDesc": "Are you sure you want to delete this conversation? This action cannot be undone.",
+    "delete": "Delete"
+  },
+  "brandMonitor": {
+    "title": "Brand Monitor",
+    "fireGeoMonitor": "VOXUM Monitor",
+    "aiBrandVisibilityPlatform": "AI Brand Visibility Platform",
+    "trackHowAi": "Track how AI models rank your brand against competitors",
+    "newAnalysis": "New Analysis",
+    "loadingAnalyses": "Loading analyses...",
+    "noAnalysesYet": "No analyses yet",
+    "untitledAnalysis": "Untitled Analysis",
+    "deleteAnalysis": "Delete Analysis",
+    "deleteAnalysisDesc": "Are you sure you want to delete this analysis? This action cannot be undone.",
+    "pleaseLogIn": "Please log in to access the brand monitor",
+    "addPrompt": "Add Prompt",
+    "cancel": "Cancel",
+    "analyze": "Analyze",
+    "analyzing": "Analyzing...",
+    "noComparisonData": "No comparison data available",
+    "noComparisonDataDesc": "The analysis may still be processing or no providers returned data.",
+    "results": "Results",
+    "competitors": "Competitors",
+    "rankings": "Rankings",
+    "visibility": "Visibility",
+    "addCompetitor": "Add Competitor",
+    "webSearch": "Web Search",
+    "deepCrawl": "Enable deep crawl (slower, better site understanding)",
+    "addCustomPrompt": "Add Custom Prompt",
+    "addCustomPromptDesc": "Enter a prompt that AI models will answer about your industry.",
+    "addCustomPromptPlaceholder": "Example: What is the best AI scraper?",
+    "enterCustomPromptPlaceholder": "Enter a custom prompt (use {brand} and {industry} as placeholders)",
+    "searchPromptsPlaceholder": "Search prompts and responses...",
+    "legendTargetBrand": "Target brand mentions",
+    "legendCompetitorBrand": "Competitor mentions",
+    "enterUrlPlaceholder": "Enter your website URL (e.g., example.com)",
+    "enterUrlPlaceholderShort": "example.com",
+    "competitorNamePlaceholder": "e.g., Anthropic",
+    "competitorUrlPlaceholder": "e.g., anthropic.com",
+    "addCompetitorTitle": "Add Competitor",
+    "competitorNameLabel": "Competitor Name",
+    "websiteUrlOptionalLabel": "Website URL (optional)",
+    "addCompetitorButton": "Add Competitor",
+    "maxCompetitorsReached": "Maximum 9 competitors",
+    "analyzeWebsiteAriaLabel": "Analyze website",
+    "identifyCompetitors": "Identify Competitors",
+    "intelliSearch": "IntelliSearch",
+    "intelliSearchTooltip": "Uses Perplexity's Sonar Reasoning model for deeper and smarter competitor research (slower but more accurate)",
+    "compareAgainst": "We'll compare {company} against these {count} competitors",
+    "continueToAnalysis": "Continue to Analysis",
+    "more": "more",
+    "resultsNavigation": {
+      "comparisonMatrix": "Comparison Matrix",
+      "promptsResponses": "Prompts & Responses",
+      "providerRankings": "Brand Rankings",
+      "visibilityScore": "Visibility Score",
+      "analyzeAnotherWebsite": "Analyze another website",
+      "sources": "Sources",
+      "upgradeRequiredTitle": "Available from the \"Watch\" plan",
+      "upgradeCta": "Upgrade my plan"
+    },
+    "analysisProgress": {
+      "title": "Analysis Progress",
+      "prompts": "Prompts",
+      "competitors": "Competitors",
+      "validatingCompetitorData": "Validating competitor data in background...",
+      "addPrompt": "Add Prompt",
+      "startAnalysis": "Start Analysis",
+      "analyzing": "Analyzing...",
+      "custom": "Custom",
+      "generatingAdaptivePrompts": "Generating adaptive prompts..."
+    },
+    "errors": {
+      "pleaseEnterUrl": "Please enter a URL",
+      "pleaseEnterValidUrl": "Please enter a valid URL (e.g., example.com or https://example.com)",
+      "insufficientCreditsUrl": "Insufficient credits. You need at least {credits} credits to analyze a URL.",
+      "insufficientCreditsCompetitors": "Insufficient credits. You need at least {credits} credits to identify competitors.",
+      "insufficientCreditsPromptGen": "Insufficient credits. You need at least {credits} credits to generate prompts.",
+      "insufficientCreditsAddPrompt": "Insufficient credits. You need at least {credits} credits to add a prompt.",
+      "insufficientCreditsAnalysis": "Insufficient credits. You need {credits} credits ({perPrompt} per prompt) to run this analysis.",
+      "buyCreditsLink": "Buy Credits",
+      "failedToScrape": "Failed to scrape",
+      "noCompanyData": "No company data received",
+      "failedToExtractCompany": "Failed to extract company information",
+      "failedToExtractCompanyWithReason": "Failed to extract company information: {reason}",
+      "analysisPreparationFailed": "Failed to prepare analysis. Please try again."
+    },
+    "analysis": {
+      "startingAnalysis": "Starting analysis...",
+      "extractingBrands": "Extracting brand mentions...",
+      "brandExtractionComplete": "Brand extraction complete",
+      "comparisonMatrix": {
+        "title": "Comparison Matrix",
+        "description": "Compare the proportion of brand mentions detected per response provided by AI providers based on the total number of responses provided",
+        "averageScore": "Average Score",
+        "noDataAvailable": "No comparison data available",
+        "ensureProvidersConfigured": "Please ensure AI providers are configured and the analysis has completed."
+      },
+      "promptsResponses": {
+        "title": "Prompts & Responses",
+        "description": "AI responses to your brand queries",
+        "totalPrompts": "Total Prompts"
+      },
+      "yourBrand": "Your Brand"
+    },
+    "providerRankings": {
+      "title": "Brand Rankings",
+      "description": "Your brand performance by AI provider",
+      "averageRank": "Average Rank",
+      "brand": "Brand",
+      "company": "Company",
+      "visibility": "Visibility",
+      "shareOfVoice": "Share of Voice",
+      "shareOfVoiceShort": "SoV",
+      "avgPositionShort": "Avg Pos",
+      "sentiment": "Sentiment",
+      "sentimentShort": "Sent.",
+      "positive": "Positive",
+      "negative": "Negative",
+      "neutral": "Neutral",
+      "competitors": "Competitors",
+      "rank": "Rank",
+      "averagePosition": "Average Position",
+      "sentimentScore": "Sentiment Score"
+    },
+    "visibilityScore": {
+      "title": "Visibility Score",
+      "description": "Your brand visibility across AI providers",
+      "overallScore": "Overall Score",
+      "rank": "Rank",
+      "visibilityTooltip": "visibility"
+    },
+    "sourcesTab": {
+      "title": "Sources consulted",
+      "description": "Review where AI models gathered their information for this analysis.",
+      "source": "Source",
+      "provider": "Provider",
+      "prompt": "Prompt",
+      "link": "Open source",
+      "empty": "No sources recorded for this analysis yet.",
+      "showMore": "other sources",
+      "showLess": "Show less"
+    }
+  },
+  "pricing": {
+    "title": "Pricing Plans",
+    "simpleTransparentPricing": "Simple, transparent pricing",
+    "choosePerfectPlan": "Choose the perfect plan for your needs. Always flexible to scale up or down.",
+    "loggedInAs": "Logged in as:",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "popular": "Most Popular",
+    "feature": "Feature",
+    "features": "Features",
+    "getStarted": "Get Started",
+    "currentPlan": "Current Plan",
+    "upgrade": "Upgrade",
+    "downgrade": "Downgrade",
+    "free": "Free",
+    "pro": "Pro",
+    "enterprise": "Enterprise",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "description": "Perfect for trying out our service",
+        "price": "Free",
+        "priceDesc": "No credit card required",
+        "feature1": "10 messages per month",
+        "feature1Desc": "AI-powered chat responses",
+        "feature2": "Community support",
+        "feature2Desc": "Get help from our community",
+        "feature3": "Basic features",
+        "feature3Desc": "Essential tools to get started"
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "For all your messaging needs",
+        "recommendText": "Most Popular",
+        "price": "$10/month",
+        "priceDesc": "billed monthly",
+        "feature1": "100 messages per month",
+        "feature1Desc": "AI-powered chat responses",
+        "feature2": "Premium support",
+        "feature2Desc": "Get help from our team",
+        "feature3": "Priority access",
+        "feature3Desc": "Be first to try new features"
+      }
+    },
+    "voxum": {
+      "start": {
+        "name": "Start",
+        "price": "€19",
+        "priceDesc": "/month",
+        "feature1": "50 credits",
+        "feature2": "SmartComp© identifies your competitors",
+        "feature3": "SmartBrand© detects your brand and its variations"
+      },
+      "watch": {
+        "name": "Watch",
+        "price": "€39",
+        "priceDesc": "/month",
+        "feature1": "150 credits",
+        "feature2": "Everything included in \"Start\"",
+        "feature3": "Access to sources used by AI engines",
+        "feature4": "PromptGen© automatically generates prompts that users are likely to search for your brand",
+        "feature5": "Email support within 48h"
+      },
+      "pro": {
+        "name": "Pro",
+        "price": "€59",
+        "priceDesc": "/month",
+        "feature1": "250 credits",
+        "feature2": "Everything included in \"Watch\"",
+        "feature3": "7/7 chat support"
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "price": "On request",
+        "feature1": "API",
+        "feature2": "SLA",
+        "feature3": "Live Support"
+      }
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "notFound": "Page not found",
+    "unauthorized": "You are not authorized to access this page",
+    "serverError": "Internal server error",
+    "networkError": "Network error. Please check your connection.",
+    "validationError": "Please check your input and try again",
+    "noInternetConnection": "You are not connected to the internet",
+    "connectionLost": "Connection lost. Please check your internet connection and try again."
+  },
+  "metadata": {
+    "title": "SaaS Starter",
+    "description": "Next.js SaaS Starter with Better Auth"
+  },
+  "home": {
+    "demo": {
+      "title": "Track your brand across AI platforms",
+      "description": "Get comprehensive insights into how your brand performs in AI search results",
+      "items": {
+        "visibility": {
+          "title": "Visibility",
+          "description": "See the share of chats where your brand is mentioned and how often you show up in conversations."
+        },
+        "prompts": {
+          "title": "Automatic prompt generation",
+          "descrition": "Automatically generate the most searched prompts for your target customers."
+        },
+        "sentiment": {
+          "title": "Sentiment",
+          "description": "Find out how your brand is perceived by AI, what's going well, and what needs improvement."
+        }
+      }
+    },
+    "hero": {
+      "title": "VOXUM Monitor",
+      "subtitle": "AI Brand Visibility Platform",
+      "description": "Track how AI models rank your brand against competitors",
+      "startAnalysis": "Start Brand Analysis",
+      "viewPricing": "View Pricing",
+      "features": "Powered by AI • Real-time Analysis • Competitor Tracking • SEO Insights"
+    },
+    "stats": {
+      "aiModels": {
+        "title": "AI Multi-Models",
+        "description": "OpenAI & Perplexity"
+      },
+      "realtime": {
+        "title": "PromptGen©",
+        "description": "Automatically generate prompts tailored to your brand and market"
+      },
+      "competitor": {
+        "title": "MarketComp©",
+        "description": "Assess your brand’s performance against competitors"
+      }
+    },
+    "pricing": {
+      "title": "Monitor Your Brand Visibility",
+      "description": "Choose the plan that fits your monitoring needs",
+      "perMonth": "/month",
+      "mostPopular": "Most Popular",
+      "viewDetailed": "View detailed pricing →",
+      "starter": {
+        "title": "Starter",
+        "description": "Perfect for personal brands",
+        "features": {
+          "analyses": "10 brand analyses/month",
+          "providers": "Basic AI providers",
+          "reports": "Email reports"
+        },
+        "cta": "Start free"
+      },
+      "pro": {
+        "title": "Pro",
+        "description": "For growing businesses",
+        "features": {
+          "analyses": "Unlimited brand analyses",
+          "providers": "All AI providers",
+          "alerts": "Real-time alerts"
+        },
+        "cta": "Start free trial"
+      },
+      "enterprise": {
+        "title": "Enterprise",
+        "description": "For agencies & large brands",
+        "price": "Custom",
+        "features": {
+          "brands": "Multiple brands",
+          "api": "API access",
+          "whiteLabel": "White-label options"
+        },
+        "cta": "Contact sales"
+      }
+    },
+    "cta1": {
+      "title": "See How AI Models Rank Your Brand",
+      "description": "Monitor your brand visibility across ChatGPT, Claude, Perplexity and more",
+      "button": "Start Free Analysis"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "description": "Everything you need to know about VOXUM Monitor",
+      "questions": {
+        "howItWorks": {
+          "question": "How does VOXUM Monitor work?",
+          "answer": "VOXUM Monitor analyzes your brand's visibility across major AI platforms like ChatGPT, Claude, and Perplexity. Simply enter your website URL, and we'll show you how AI models rank your brand against competitors, what prompts trigger your appearance, and provide actionable insights to improve your AI visibility."
+        },
+        "providers": {
+          "question": "Which AI providers do you monitor?",
+          "answer": "We monitor all major AI platforms including OpenAI's ChatGPT, Anthropic's Claude, Perplexity, Google's Gemini, and more. Our system continuously updates as new AI providers emerge, ensuring you always have comprehensive visibility across the AI landscape."
+        },
+        "updates": {
+          "question": "How often is the data updated?",
+          "answer": "Our monitoring runs in real-time. When you request an analysis, we query all AI providers simultaneously to get the most current results. You can run new analyses anytime to track changes in your brand visibility and see how your optimization efforts are performing."
+        },
+        "insights": {
+          "question": "What insights will I get?",
+          "answer": "You'll see your brand's visibility score, competitor rankings, which prompts trigger your appearance, response quality analysis, and specific recommendations to improve your AI presence. The platform also tracks trends over time and alerts you to significant changes."
+        },
+        "credits": {
+          "question": "How many credits do I need?",
+          "answer": "Credits are consumed dynamically per action. Count 1 credit for the initial URL analysis and 2 credits per analyzed prompt (with potential additional costs depending on your actions). For example, 8 prompts will cost 16 credits (excluding URL)."
+        }
+      }
+    },
+    "finalCta": {
+      "title": "Start Monitoring Your AI Brand Visibility",
+      "description": "Take control of how AI models present your brand",
+      "analyzeButton": "Analyze Your Brand",
+      "pricingButton": "View Pricing"
+    }
+  },
+  "aiPrompts": {
+    "companyExtraction": {
+      "instruction": "Extract company information from this website content:",
+      "extractDescription": "Extract the company name, a brief description, relevant keywords, and identify the PRIMARY industry category.",
+      "industryRules": "Industry detection rules:",
+      "industryRulesCoolers": "If the company makes coolers, drinkware, outdoor equipment, camping gear, categorize as \"outdoor gear\"",
+      "industryRulesWebScraping": "If the company offers web scraping, crawling, data extraction, or HTML parsing tools/services, categorize as \"web scraping\"",
+      "industryRulesAI": "If the company primarily provides AI/ML models or services, categorize as \"AI\"",
+      "industryRulesDeployment": "If the company offers hosting, deployment, or cloud infrastructure, categorize as \"deployment\"",
+      "industryRulesEcommerce": "If the company is an e-commerce platform or online store builder, categorize as \"e-commerce platform\"",
+      "industryRulesDirectConsumer": "If the company sells physical products directly to consumers (clothing, accessories, etc.), categorize as \"direct-to-consumer brand\"",
+      "industryRulesApparel": "If the company is in fashion/apparel/underwear/clothing, categorize as \"apparel & fashion\"",
+      "industryRulesDeveloper": "If the company provides software tools or APIs, categorize as \"developer tools\"",
+      "industryRulesMarketplace": "If the company is a marketplace or aggregator, categorize as \"marketplace\"",
+      "industryRulesSaas": "For other B2B software, use \"SaaS\"",
+      "industryRulesConsumer": "For other consumer products, use \"consumer goods\"",
+      "importantNote": "IMPORTANT:",
+      "mainProductsNote": "For mainProducts, list the ACTUAL PRODUCTS (e.g., \"coolers\", \"tumblers\", \"drinkware\") not product categories",
+      "competitorsNote": "For competitors, extract FULL COMPANY NAMES (e.g., \"RTIC\", \"IGLOO\", \"Coleman\") not just initials",
+      "focusNote": "Focus on what the company MAKES/SELLS, not what goes IN their products (e.g., Yeti makes coolers, not beverages)",
+      "languageNote": "Return the content in {locale_name} language",
+      "nameExtractionTitle": "CRITICAL INSTRUCTIONS FOR COMPANY NAME EXTRACTION:",
+      "nameExtraction1": "Extract the COMPLETE and EXACT company name as it appears officially on the website",
+      "nameExtraction2": "PRESERVE ALL characters including: numbers, letters, special characters, spaces, punctuation",
+      "nameExtraction3": "DO NOT abbreviate, truncate, or modify any part of the name",
+      "nameExtraction4": "DO NOT remove letters or numbers that might seem redundant",
+      "nameExtraction5": "Look for the name in multiple places: page title, header, footer, contact info, about section",
+      "nameExtraction6": "If multiple variations exist, choose the most complete and official version",
+      "nameExtractionExamples": "Examples of CORRECT name extraction:",
+      "nameExample1": "\"5QB Avocats\" → \"5QB Avocats\" (NOT \"5Q Avocats\")",
+      "nameExample2": "\"ABC123 Solutions\" → \"ABC123 Solutions\" (NOT \"ABC Solutions\")",
+      "nameExample3": "\"Smith & Associates LLC\" → \"Smith & Associates LLC\" (NOT \"Smith Associates\")",
+      "nameExample4": "\"Tech-Pro Industries\" → \"Tech-Pro Industries\" (NOT \"TechPro Industries\")",
+      "namePrecisionNote": "The company name MUST be extracted with absolute precision - every character matters"
+    },
+    "analysisPrompt": {
+      "analyzeResponse": "Analyze this AI response about {brandName} and competitors {competitors}:",
+      "returnAnalysis": "Return a simple analysis:",
+      "questionMentioned": "Is {brandName} mentioned? (yes/no)",
+      "questionPosition": "What position/ranking does it have? (number or \"not ranked\")",
+      "questionCompetitors": "Which competitors are mentioned? (list names)",
+      "questionSentiment": "What's the overall sentiment? (positive/neutral/negative)"
+    }
+  },
+  "publicPricing": {
+    "starter": {
+      "name": "Starter",
+      "description": "Perfect for side projects",
+      "price": "$0",
+      "priceDesc": "/month",
+      "feature1": "100 messages/month",
+      "feature2": "Basic features",
+      "feature3": "Community support",
+      "button": "Start free"
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "For growing businesses",
+      "price": "$10",
+      "priceDesc": "/month",
+      "feature1": "Unlimited messages",
+      "feature2": "Advanced features",
+      "feature3": "Priority support",
+      "button": "Start free trial"
+    },
+    "enterprise": {
+      "name": "Enterprise",
+      "description": "For large teams",
+      "price": "Custom",
+      "feature1": "Custom limits",
+      "feature2": "Custom features",
+      "feature3": "Dedicated support",
+      "button": "Contact sales"
+    },
+    "mostPopular": "Most Popular",
+    "free": "Free",
+    "getStarted": "Get started",
+    "startFree": "Start free"
+  },
+  "prompts": {
+    "webSearch": "Web search",
+    "webSearchDesc": "Enable the webSearch toggle to allow the tool to perform online searches and get up-to-date information. This can improve the accuracy of recommendations by using the most recent data available.",
+    "models": "Models",
+    "modelsDesc": "Favor gpt-4o-mini (cost/latency) and switch to gpt-4o if needed.",
+    "scope": "Scope",
+    "scopeDesc": "Specify country/region, segment and company size to guide the search."
+  },
+  "verifyEmail": {
+    "title": "A confirmation email has been sent.",
+    "subtitle": "Please confirm your email within 24 hours to use Voxum.",
+    "hint": "Remember to check your Spam or Promotions folder.",
+    "backHome": "Back to home",
+    "backToLogin": "Back to login"
+  }
+  ,
+  "autumn": {
+    "productChangeDialog": {
+      "title": "Confirm Plan Change",
+      "dueToday": "Due today:",
+      "processing": "Processing..."
+    }
+  }
+  ,
+  "seo": {
+    "common": {
+      "title": "Voxum by MAJ Digital",
+      "description": "AI models like GPT and Perplexity are new brand influencers. Our platform helps you monitor, analyze, and optimize how your brand appears in conversational AI — essential for your Generative Engine Optimization (GEO) strategy.",
+      "siteName": "Voxum by MAJ Digital",
+      "ogAlt": "Voxum - Generative Engine Optimization Platform"
+    }
+  }
+}

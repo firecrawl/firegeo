@@ -35,6 +35,10 @@ export interface ProviderCapabilities {
   maxRequestsPerMinute?: number;
 }
 
+export interface GetModelOptions {
+  useWebSearch?: boolean;
+}
+
 export interface ProviderConfig {
   id: string;
   name: string;
@@ -43,7 +47,7 @@ export interface ProviderConfig {
   models: ProviderModel[];
   defaultModel: string;
   capabilities: ProviderCapabilities;
-  getModel: (modelId?: string, options?: any) => LanguageModelV1 | null;
+  getModel: (modelId?: string, options?: GetModelOptions) => LanguageModelV1 | null;
   isConfigured: () => boolean;
   enabled: boolean; // New field to control provider availability
 }
@@ -55,7 +59,7 @@ export interface ProviderConfig {
  */
 export const PROVIDER_ENABLED_CONFIG: Record<string, boolean> = {
   openai: true,      // OpenAI is enabled
-  anthropic: true,   // Anthropic is enabled
+  anthropic: false,   // Anthropic is enabled
   google: false,     // Google is disabled
   perplexity: true,  // Perplexity is enabled
 };
@@ -73,12 +77,20 @@ export const PROVIDER_CONFIGS: Record<string, ProviderConfig> = {
     enabled: PROVIDER_ENABLED_CONFIG.openai,
     models: [
       {
+        id: 'gpt-5',
+        name: 'gpt-5',
+        maxTokens: 1000000,
+        supportsFunctionCalling: true,
+        supportsStructuredOutput: true,
+        supportsWebSearch: true,
+      },
+      {
         id: 'gpt-4o',
         name: 'GPT-4 Optimized',
         maxTokens: 128000,
         supportsFunctionCalling: true,
         supportsStructuredOutput: true,
-        supportsWebSearch: false,
+        supportsWebSearch: true,
       },
       {
         id: 'gpt-4o-mini',
@@ -105,15 +117,12 @@ export const PROVIDER_CONFIGS: Record<string, ProviderConfig> = {
       streamingResponse: true,
       maxRequestsPerMinute: 500,
     },
-    getModel: (modelId?: string, options?: any) => {
+    getModel: (modelId?: string) => {
       if (!process.env.OPENAI_API_KEY) return null;
       const model = modelId || PROVIDER_CONFIGS.openai.defaultModel;
       
-      // Use responses API for web search if requested
-      if (options?.useWebSearch && model === 'gpt-4o-mini') {
-        return openai.responses(model);
-      }
-      
+      // Note: Web search is now handled by the dedicated openai-web-search.ts module
+      // This function returns the standard AI SDK model for non-web-search use cases
       return openai(model);
     },
     isConfigured: () => !!process.env.OPENAI_API_KEY,
@@ -206,7 +215,7 @@ export const PROVIDER_CONFIGS: Record<string, ProviderConfig> = {
       streamingResponse: true,
       maxRequestsPerMinute: 60,
     },
-    getModel: (modelId?: string, options?: any) => {
+    getModel: (modelId?: string, options?: GetModelOptions) => {
       if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) return null;
       return google(modelId || PROVIDER_CONFIGS.google.defaultModel, {
         useSearchGrounding: options?.useWebSearch || false,
@@ -236,6 +245,14 @@ export const PROVIDER_CONFIGS: Record<string, ProviderConfig> = {
         maxTokens: 127000,
         supportsFunctionCalling: false,
         supportsStructuredOutput: false,
+        supportsWebSearch: true,
+      },
+      {
+        id: 'sonar-reasoning',
+        name: 'Sonar Reasoning',
+        maxTokens: 127000,
+        supportsFunctionCalling: false,
+        supportsStructuredOutput: true,
         supportsWebSearch: true,
       },
     ],
@@ -292,7 +309,7 @@ export function isProviderConfigured(providerId: string): boolean {
 export function getProviderModel(
   providerId: string,
   modelId?: string,
-  options?: any
+  options?: GetModelOptions
 ): LanguageModelV1 | null {
   const provider = getProviderConfig(providerId);
   if (!provider || !provider.enabled || !provider.isConfigured()) {

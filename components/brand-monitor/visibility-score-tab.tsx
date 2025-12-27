@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
+import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { CompetitorRanking } from '@/lib/types';
 import { IdentifiedCompetitor } from '@/lib/brand-monitor-reducer';
+import { useTranslations } from 'next-intl';
 
 interface VisibilityScoreTabProps {
   competitors: CompetitorRanking[];
@@ -16,6 +17,8 @@ export function VisibilityScoreTab({
   brandData,
   identifiedCompetitors
 }: VisibilityScoreTabProps) {
+  const t = useTranslations('brandMonitor.visibilityScore');
+  const [failedFavicons, setFailedFavicons] = useState<Set<string>>(new Set());
   const topCompetitor = competitors.filter(c => !c.isOwn)[0];
   const brandRank = competitors.findIndex(c => c.isOwn) + 1;
   const difference = topCompetitor ? brandData.visibilityScore - topCompetitor.visibilityScore : 0;
@@ -27,15 +30,15 @@ export function VisibilityScoreTab({
         <CardHeader className="border-b">
           <div className="flex justify-between items-center">
             <div>
-              <CardTitle className="text-xl font-semibold">Visibility Score</CardTitle>
+              <CardTitle className="text-xl font-semibold">{t('title')}</CardTitle>
               <CardDescription className="text-sm text-gray-600 mt-1">
-                Your brand visibility across AI providers
+                {t('description')}
               </CardDescription>
             </div>
             {/* Visibility Score in top right */}
             <div className="text-right">
               <p className="text-3xl font-bold text-orange-600">{brandData.visibilityScore}%</p>
-              <p className="text-xs text-gray-500 mt-1">Overall Score</p>
+              <p className="text-xs text-gray-500 mt-1">{t('overallScore')}</p>
             </div>
           </div>
         </CardHeader>
@@ -99,7 +102,7 @@ export function VisibilityScoreTab({
                         padding: '8px 12px',
                         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
                       }}
-                      formatter={(value: number, name: string) => [`${value}% visibility`, name]}
+                      formatter={(value: number, name: string) => [`${value}% ${t('visibilityTooltip')}`, name]}
                       labelStyle={{ fontWeight: 600 }}
                     />
                   </PieChart>
@@ -108,7 +111,7 @@ export function VisibilityScoreTab({
                 {/* Center text showing relative performance */}
                 <div className="absolute top-[50%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
                   <p className="text-3xl font-bold text-gray-900">#{brandRank}</p>
-                  <p className="text-sm text-gray-500 mt-1">Rank</p>
+                  <p className="text-sm text-gray-500 mt-1">{t('rank')}</p>
                   {difference !== 0 && (
                     <p className={`text-xs mt-2 font-medium ${difference > 0 ? 'text-green-600' : 'text-red-600'}`}>
                       {difference > 0 ? '+' : ''}{Math.abs(difference).toFixed(1)}% vs #1
@@ -121,42 +124,44 @@ export function VisibilityScoreTab({
             {/* Right side - Legend */}
             <div className="w-80 space-y-2">
               {competitors.slice(0, 8).map((competitor, idx) => {
-                const competitorData = identifiedCompetitors.find(c => 
-                  c.name === competitor.name || 
+                const competitorData = identifiedCompetitors.find(c =>
+                  c.name === competitor.name ||
                   c.name.toLowerCase() === competitor.name.toLowerCase()
                 );
-                const faviconUrl = competitorData?.url ? 
+                const faviconUrl = competitorData?.url ?
                   `https://www.google.com/s2/favicons?domain=${competitorData.url}&sz=64` : null;
-                
-                const color = competitor.isOwn ? '#ea580c' : 
+
+                const color = competitor.isOwn ? '#ea580c' :
                   ['#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b', '#6366f1', '#14b8a6', '#f43f5e'][idx % 8];
                 
+                const hasError = faviconUrl ? failedFavicons.has(faviconUrl) : true;
+
                 return (
                   <div key={idx} className="flex items-center gap-2">
-                    <div 
-                      className="w-3 h-3 rounded-full flex-shrink-0" 
+                    <div
+                      className="w-3 h-3 rounded-full flex-shrink-0"
                       style={{ backgroundColor: color }}
                     />
                     <div className="flex items-center gap-2 min-w-0">
                       <div className="w-5 h-5 rounded flex items-center justify-center bg-gray-100 flex-shrink-0">
-                        {faviconUrl ? (
-                          <img 
+                        {faviconUrl && !hasError ? (
+                          <Image
                             src={faviconUrl}
                             alt={competitor.name}
+                            width={16}
+                            height={16}
                             className="w-4 h-4 object-contain"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                              const fallback = e.currentTarget.nextSibling as HTMLDivElement;
-                              if (fallback) fallback.style.display = 'flex';
+                            onError={() => {
+                              if (faviconUrl) setFailedFavicons(prev => new Set(prev).add(faviconUrl));
                             }}
                           />
-                        ) : null}
-                        <div className={`w-full h-full ${
-                          competitor.isOwn ? 'bg-orange-500' : 'bg-gray-300'
-                        } flex items-center justify-center text-white text-[8px] font-bold rounded`} 
-                        style={{ display: faviconUrl ? 'none' : 'flex' }}>
-                          {competitor.name.charAt(0)}
-                        </div>
+                        ) : (
+                          <div className={`w-full h-full ${
+                            competitor.isOwn ? 'bg-orange-500' : 'bg-gray-300'
+                          } flex items-center justify-center text-white text-[8px] font-bold rounded`}>
+                            {competitor.name.charAt(0)}
+                          </div>
+                        )}
                       </div>
                       <span className={`text-sm truncate ${
                         competitor.isOwn ? 'font-semibold text-orange-600' : 'text-gray-700'

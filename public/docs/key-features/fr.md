@@ -1,0 +1,4 @@
+- Découverte de marques tendances
+- Comparaison d'alternatives
+- Recommandations par usage
+- Analyse de visibilitéc

@@ -3,23 +3,27 @@ import { auth } from '@/lib/auth';
 import { Autumn } from 'autumn-js';
 import { performAnalysis, createSSEMessage } from '@/lib/analyze-common';
 import { SSEEvent } from '@/lib/types';
+import { getLocaleFromRequest } from '@/lib/locale-utils';
 import { 
   AuthenticationError, 
   InsufficientCreditsError, 
   ValidationError, 
-  ExternalServiceError, 
-  handleApiError 
+  ExternalServiceError
 } from '@/lib/api-errors';
 import { 
-  FEATURE_ID_MESSAGES, 
-  CREDITS_PER_BRAND_ANALYSIS,
-  ERROR_MESSAGES,
-  SSE_MAX_DURATION
+  FEATURE_ID_CREDITS, 
+  ERROR_MESSAGES
 } from '@/config/constants';
+import { apiUsageTracker } from '@/lib/api-usage-tracker';
+import { logger } from '@/lib/logger';
 
-const autumn = new Autumn({
-  apiKey: process.env.AUTUMN_SECRET_KEY!,
-});
+function getAutumn() {
+  const secret = process.env.AUTUMN_SECRET_KEY;
+  if (!secret) {
+    throw new Error('Autumn secret key or publishable key is required');
+  }
+  return new Autumn({ secretKey: secret });
+}
 
 export const runtime = 'nodejs'; // Use Node.js runtime for streaming
 export const maxDuration = 300; // 5 minutes
@@ -35,49 +39,7 @@ export async function POST(request: NextRequest) {
       throw new AuthenticationError('Please log in to use brand monitor');
     }
 
-    // Check if user has enough credits (10 credits per analysis)
-    try {
-      console.log('[Brand Monitor] Checking access - Customer ID:', sessionResponse.user.id);
-      const access = await autumn.check({
-        customer_id: sessionResponse.user.id,
-        feature_id: FEATURE_ID_MESSAGES,
-      });
-      console.log('[Brand Monitor] Access check result:', JSON.stringify(access.data, null, 2));
-      
-      if (!access.data?.allowed || (access.data?.balance && access.data.balance < CREDITS_PER_BRAND_ANALYSIS)) {
-        console.log('[Brand Monitor] Insufficient credits - Balance:', access.data?.balance);
-        throw new InsufficientCreditsError(
-          ERROR_MESSAGES.INSUFFICIENT_CREDITS_BRAND_ANALYSIS,
-          CREDITS_PER_BRAND_ANALYSIS,
-          access.data?.balance || 0
-        );
-      }
-    } catch (err) {
-      console.error('[Brand Monitor] Failed to check access:', err);
-      throw new ExternalServiceError('Unable to verify credits. Please try again', 'autumn');
-    }
-
-    // Track usage (10 credits)
-    try {
-      console.log('[Brand Monitor] Tracking usage - Customer ID:', sessionResponse.user.id, 'Count:', CREDITS_PER_BRAND_ANALYSIS);
-      const trackResult = await autumn.track({
-        customer_id: sessionResponse.user.id,
-        feature_id: FEATURE_ID_MESSAGES,
-        count: CREDITS_PER_BRAND_ANALYSIS,
-      });
-      console.log('[Brand Monitor] Track result:', JSON.stringify(trackResult, null, 2));
-    } catch (err) {
-      console.error('[Brand Monitor] Failed to track usage:', err);
-      // Log more details about the error
-      if (err instanceof Error) {
-        console.error('[Brand Monitor] Error details:', {
-          message: err.message,
-          stack: err.stack,
-          response: (err as any).response?.data
-        });
-      }
-      throw new ExternalServiceError('Unable to process credit deduction. Please try again', 'autumn');
-    }
+  // Plus de débit forfaitaire ici. Le coût est désormais distribué par action (URL, concurrents, prompts).
 
     const { company, prompts: customPrompts, competitors: userSelectedCompetitors, useWebSearch = false } = await request.json();
 
@@ -87,30 +49,23 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Track usage with Autumn (deduct credits)
-    try {
-      console.log('[Brand Monitor] Recording usage - Customer ID:', sessionResponse.user.id);
-      await autumn.track({
-        customer_id: sessionResponse.user.id,
-        feature_id: FEATURE_ID_MESSAGES,
-        count: CREDITS_PER_BRAND_ANALYSIS,
-      });
-      console.log('[Brand Monitor] Usage recorded successfully');
-    } catch (err) {
-      console.error('Failed to track usage:', err);
-      throw new ExternalServiceError('Unable to process credit deduction. Please try again', 'autumn');
-    }
+    // Start tracking for this analysis
+    const analysisId = `analysis-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    apiUsageTracker.startAnalysis(analysisId);
+    logger.info(`[ApiUsageTracker] Début du tracking pour l'analyse: ${analysisId}`);
+
+
 
     // Get remaining credits after deduction
     let remainingCredits = 0;
     try {
-      const usage = await autumn.check({
+      const usage = await getAutumn().check({
         customer_id: sessionResponse.user.id,
-        feature_id: FEATURE_ID_MESSAGES,
+        feature_id: FEATURE_ID_CREDITS,
       });
       remainingCredits = usage.data?.balance || 0;
     } catch (err) {
-      console.error('Failed to get remaining credits:', err);
+      logger.error('Failed to get remaining credits:', err);
     }
 
     // Create a TransformStream for SSE
@@ -128,38 +83,46 @@ export async function POST(request: NextRequest) {
       try {
         // Send initial credit info
         await sendEvent({
-          type: 'credits',
-          stage: 'credits',
+          type: 'progress',
+          stage: 'initializing',
           data: {
             remainingCredits,
-            creditsUsed: CREDITS_PER_BRAND_ANALYSIS
+            creditsUsed: (Array.isArray(customPrompts) ? customPrompts.length : 0) * 2
           },
           timestamp: new Date()
         });
 
+        // Extract locale from request
+        const locale = getLocaleFromRequest(request);
+        
         // Perform the analysis using common logic
         const analysisResult = await performAnalysis({
           company,
           customPrompts,
           userSelectedCompetitors,
           useWebSearch,
-          sendEvent
+          sendEvent,
+          locale
         });
 
         // Send final complete event with all data
+        // Log API usage summary
+        apiUsageTracker.logSummary();
+        
         await sendEvent({
           type: 'complete',
           stage: 'finalizing',
           data: {
-            analysis: analysisResult
+            analysis: analysisResult,
+            apiUsageSummary: apiUsageTracker.getSummary()
           },
           timestamp: new Date()
         });
       } catch (error) {
-        console.error('Analysis error:', error);
+        logger.error('Analysis error:', error);
         await sendEvent({
           type: 'error',
-          stage: 'error',
+          stage: 'finalizing',
           data: {
             message: error instanceof Error ? error.message : 'Analysis failed'
           },
@@ -181,7 +144,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     // For SSE endpoints, we need to return a proper error response
     // instead of using handleApiError which returns NextResponse
-    console.error('Brand monitor analyze API error:', error);
+    logger.error('Brand monitor analyze API error:', error);
     
     if (error instanceof AuthenticationError ||
         error instanceof InsufficientCreditsError ||

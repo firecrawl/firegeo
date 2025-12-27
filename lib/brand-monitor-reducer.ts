@@ -1,4 +1,4 @@
-import { Company, CompetitorRanking, AnalysisStage, PartialResultData } from './types';
+import { Company, CompetitorRanking, AnalysisStage, PartialResultData, AnalysisSource, BrandPrompt, AIResponse, ProviderSpecificRanking, ProviderComparisonData, BrandVariation } from './types';
 
 // Action Types
 export type BrandMonitorAction =
@@ -9,6 +9,7 @@ export type BrandMonitorAction =
   | { type: 'SET_ANALYZING'; payload: boolean }
   | { type: 'SET_PREPARING_ANALYSIS'; payload: boolean }
   | { type: 'SET_COMPANY'; payload: Company | null }
+  | { type: 'SET_BRAND_VARIATIONS'; payload: Map<string, BrandVariation> }
   | { type: 'SET_SHOW_INPUT'; payload: boolean }
   | { type: 'SET_SHOW_COMPANY_CARD'; payload: boolean }
   | { type: 'SET_SHOW_PROMPTS_LIST'; payload: boolean }
@@ -34,6 +35,8 @@ export type BrandMonitorAction =
   | { type: 'TOGGLE_MODAL'; payload: { modal: 'addPrompt' | 'addCompetitor'; show: boolean } }
   | { type: 'SET_NEW_PROMPT_TEXT'; payload: string }
   | { type: 'SET_NEW_COMPETITOR'; payload: { name?: string; url?: string } }
+  | { type: 'SET_USE_WEB_SEARCH'; payload: boolean }
+  | { type: 'SET_USE_INTELLISEARCH'; payload: boolean }
   | { type: 'RESET_STATE' }
   | { type: 'SCRAPE_SUCCESS'; payload: Company }
   | { type: 'ANALYSIS_COMPLETE'; payload: Analysis };
@@ -86,10 +89,11 @@ export interface AnalysisTile {
 }
 
 export interface Analysis {
+  id?: string;
   company: Company;
   knownCompetitors: string[];
-  prompts: any[]; // BrandPrompt[]
-  responses: any[]; // AIResponse[]
+  prompts: BrandPrompt[];
+  responses: AIResponse[];
   scores: {
     visibilityScore: number;
     sentimentScore: number;
@@ -98,12 +102,15 @@ export interface Analysis {
     averagePosition: number;
   };
   competitors: CompetitorRanking[];
-  providerRankings?: any[]; // ProviderSpecificRanking[]
-  providerComparison?: any[]; // ProviderComparisonData[]
+  providerRankings?: ProviderSpecificRanking[];
+  providerComparison?: ProviderComparisonData[];
+  brandVariations?: Record<string, BrandVariation>;
+  sources?: AnalysisSource[];
   errors?: string[];
+  webSearchUsed?: boolean;
 }
 
-export type ResultsTab = 'visibility' | 'matrix' | 'rankings' | 'metrics' | 'prompts';
+export type ResultsTab = 'visibility' | 'matrix' | 'rankings' | 'metrics' | 'prompts' | 'sources';
 
 export interface BrandMonitorState {
   // URL and validation
@@ -120,12 +127,15 @@ export interface BrandMonitorState {
   // Core data
   company: Company | null;
   analysis: Analysis | null;
+  brandVariations: Map<string, BrandVariation>;
   
   // UI state
   showInput: boolean;
   showCompanyCard: boolean;
   showPromptsList: boolean;
   showCompetitors: boolean;
+  useWebSearch: boolean;
+  useIntelliSearch: boolean;
   
   // Prompts
   customPrompts: string[];
@@ -168,10 +178,13 @@ export const initialBrandMonitorState: BrandMonitorState = {
   scrapingCompetitors: false,
   company: null,
   analysis: null,
+  brandVariations: new Map(),
   showInput: true,
   showCompanyCard: false,
   showPromptsList: false,
   showCompetitors: false,
+  useWebSearch: true,
+  useIntelliSearch: false, // Activé par défaut pour améliorer les analyses
   customPrompts: [],
   removedDefaultPrompts: [],
   analyzingPrompts: [],
@@ -223,7 +236,15 @@ export function brandMonitorReducer(
       return { ...state, preparingAnalysis: action.payload };
       
     case 'SET_COMPANY':
-      return { ...state, company: action.payload };
+      return {
+        ...state,
+        company: action.payload,
+      };
+    case 'SET_BRAND_VARIATIONS':
+      return {
+        ...state,
+        brandVariations: action.payload
+      };
       
     case 'SET_SHOW_INPUT':
       return { ...state, showInput: action.payload };
@@ -259,6 +280,10 @@ export function brandMonitorReducer(
       };
       
     case 'ADD_COMPETITOR':
+      // Limit to maximum 9 competitors
+      if (state.identifiedCompetitors.length >= 9) {
+        return state;
+      }
       return { 
         ...state, 
         identifiedCompetitors: [...state.identifiedCompetitors, action.payload] 
@@ -340,6 +365,12 @@ export function brandMonitorReducer(
         ...(action.payload.name !== undefined && { newCompetitorName: action.payload.name }),
         ...(action.payload.url !== undefined && { newCompetitorUrl: action.payload.url })
       };
+      
+    case 'SET_USE_WEB_SEARCH':
+      return { ...state, useWebSearch: action.payload };
+      
+    case 'SET_USE_INTELLISEARCH':
+      return { ...state, useIntelliSearch: action.payload };
       
     case 'RESET_STATE':
       return initialBrandMonitorState;

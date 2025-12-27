@@ -11,14 +11,17 @@ import { Check, Loader2 } from "lucide-react";
 import AttachDialog from "@/components/autumn/attach-dialog";
 import { getPricingTableContent } from "@/lib/autumn/pricing-table-content";
 import { Product, ProductItem } from "autumn-js";
+import { isNetworkError } from "@/lib/network-utils";
+import { useTranslations } from "next-intl";
 export default function PricingTable({
   productDetails,
 }: {
-  productDetails?: any;
+  productDetails?: Product[];
 }) {
   const { attach } = useCustomer();
   const [isAnnual, setIsAnnual] = useState(false);
   const { products, isLoading, error } = usePricingTable({ productDetails });
+  const tErrors = useTranslations('errors');
 
   if (isLoading) {
     return (
@@ -29,18 +32,24 @@ export default function PricingTable({
   }
 
   if (error) {
-    return <div> Something went wrong...</div>;
+    let errorMessage = 'Something went wrong...';
+    if (isNetworkError(error)) {
+      errorMessage = tErrors('noInternetConnection');
+    }
+    return <div className="text-center p-4 text-red-600">{errorMessage}</div>;
   }
+
+  const visibleProducts = (products || []).filter((p) => p.id !== 'free');
 
   const intervals = Array.from(
     new Set(
-      products?.map((p) => p.properties?.interval_group).filter((i) => !!i)
+      visibleProducts?.map((p) => p.properties?.interval_group).filter((i) => !!i)
     )
   );
 
   const multiInterval = intervals.length > 1;
 
-  const intervalFilter = (product: any) => {
+  const intervalFilter = (product: Product) => {
     if (!product.properties?.interval_group) {
       return true;
     }
@@ -58,14 +67,14 @@ export default function PricingTable({
 
   return (
     <div className={cn("root")}>
-      {products && (
+      {visibleProducts && visibleProducts.length > 0 && (
         <PricingTableContainer
-          products={products as any}
+          products={visibleProducts}
           isAnnualToggle={isAnnual}
           setIsAnnualToggle={setIsAnnual}
           multiInterval={multiInterval}
         >
-          {products.filter(intervalFilter).map((product, index) => (
+          {visibleProducts.filter(intervalFilter).map((product, index) => (
             <PricingCard
               key={index}
               productId={product.id}
@@ -79,7 +88,6 @@ export default function PricingTable({
                     await attach({
                       productId: product.id,
                       dialog: AttachDialog,
-                      returnUrl: window.location.origin + '/dashboard',
                       successUrl: window.location.origin + '/dashboard',
                       cancelUrl: window.location.origin + '/pricing',
                     });
@@ -200,7 +208,7 @@ export const PricingCard = ({
     throw new Error(`Product with id ${productId} not found`);
   }
 
-  const { name, display: productDisplay, items } = product;
+  const { name, display: productDisplay } = product;
 
   const { buttonText } = getPricingTableContent(product);
   const isRecommended = productDisplay?.recommend_text ? true : false;
@@ -338,6 +346,7 @@ export const PricingCardButton = React.forwardRef<
   PricingCardButtonProps
 >(({ recommended, children, className, onClick, ...props }, ref) => {
   const [loading, setLoading] = useState(false);
+  const tErrors = useTranslations('errors');
 
   const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
     setLoading(true);
@@ -345,6 +354,11 @@ export const PricingCardButton = React.forwardRef<
       await onClick?.(e);
     } catch (error) {
       console.error(error);
+      
+      // Show user-friendly error message for network issues
+      if (isNetworkError(error)) {
+        alert(tErrors('connectionLost'));
+      }
     } finally {
       setLoading(false);
     }

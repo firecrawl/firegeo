@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useState, Fragment } from 'react';
+/* eslint-disable @next/next/no-img-element */
+
+import React, { useState } from 'react';
 import { ProviderComparisonData } from '@/lib/types';
 import { ArrowUpDownIcon, ArrowUpIcon, ArrowDownIcon } from 'lucide-react';
 import { CompetitorCell } from './competitor-cell';
-import { getConfiguredProviders } from '@/lib/provider-config';
+import { getConfiguredProviders, normalizeProviderName } from '@/lib/provider-config';
+import { useTranslations } from 'next-intl';
 
 interface ProviderComparisonMatrixProps {
   data: ProviderComparisonData[];
-  brandName: string;
   competitors?: { 
     name: string; 
     url?: string;
@@ -20,13 +22,15 @@ interface ProviderComparisonMatrixProps {
   }[];
 }
 
+type ProviderMetrics = ProviderComparisonData['providers'][string];
+
 // Provider icon mapping
 const getProviderIcon = (provider: string) => {
   switch (provider) {
     case 'OpenAI':
       return (
         <img 
-          src="https://cdn.brandfetch.io/idR3duQxYl/theme/dark/symbol.svg?c=1dxbfHSJFAPEGdCLU4o5B" 
+          src="https://cdn.brandfetch.io/idR3duQxYl/theme/dark/symbol.svg?c=1bxid64Mup7aczewSAYMX&t=1749527471692" 
           alt="OpenAI" 
           className="w-7 h-7"
         />
@@ -53,7 +57,7 @@ const getProviderIcon = (provider: string) => {
     case 'Perplexity':
       return (
         <img 
-          src="https://cdn.brandfetch.io/idNdawywEZ/w/800/h/800/theme/dark/icon.png?c=1dxbfHSJFAPEGdCLU4o5B" 
+          src="https://cdn.brandfetch.io/idNdawywEZ/w/800/h/800/theme/dark/idgTrPQ4JH.png?c=1bxid64Mup7aczewSAYMX&t=1754453397133" 
           alt="Perplexity" 
           className="w-5 h-5"
         />
@@ -65,10 +69,12 @@ const getProviderIcon = (provider: string) => {
 
 // Generate a fallback URL from competitor name
 const generateFallbackUrl = (competitorName: string): string | undefined => {
-  // Clean the name for URL generation
+  // Clean the name for URL generation - preserve hyphens as they're common in domain names
   const cleanName = competitorName.toLowerCase()
-    .replace(/[^a-z0-9\s]/g, '') // Remove special characters
-    .replace(/\s+/g, '') // Remove spaces
+    .replace(/[^a-z0-9\s-]/g, '') // Keep hyphens along with alphanumeric and spaces
+    .replace(/\s+/g, '-') // Replace spaces with hyphens for URL
+    .replace(/-+/g, '-') // Replace multiple consecutive hyphens with single hyphen
+    .replace(/^-|-$/g, '') // Remove leading/trailing hyphens
     .trim();
   
   // Skip if name is too generic or short
@@ -89,16 +95,17 @@ const generateFallbackUrl = (competitorName: string): string | undefined => {
   return possibleDomains[0];
 };
 
-export function ProviderComparisonMatrix({ data, brandName, competitors }: ProviderComparisonMatrixProps) {
+export function ProviderComparisonMatrix({ data, competitors }: ProviderComparisonMatrixProps) {
   // Hooks must be called before any conditional returns
   const [sortColumn, setSortColumn] = useState<string>('competitor');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc' | null>('asc');
+  const t = useTranslations('brandMonitor');
   
   if (!data || data.length === 0) {
     return (
       <div className="text-center py-12 bg-gray-50 rounded-lg">
-        <p className="text-gray-600 text-lg mb-2">No comparison data available</p>
-        <p className="text-gray-500 text-sm">The analysis may still be processing or no providers returned data.</p>
+        <p className="text-gray-600 text-lg mb-2">{t('noComparisonData')}</p>
+        <p className="text-gray-500 text-sm">{t('noComparisonDataDesc')}</p>
       </div>
     );
   }
@@ -149,6 +156,21 @@ export function ProviderComparisonMatrix({ data, brandName, competitors }: Provi
     }
   };
 
+  // Helper to safely fetch provider data regardless of key casing/variant
+  const getProviderData = (
+    competitor: ProviderComparisonData,
+    providerDisplayName: string
+  ): ProviderMetrics | undefined => {
+    const providersMap = competitor.providers;
+    const normalized = normalizeProviderName(providerDisplayName);
+    return (
+      providersMap[providerDisplayName] ??
+      providersMap[normalized] ??
+      providersMap[providerDisplayName.toLowerCase()] ??
+      providersMap[providerDisplayName.toUpperCase()]
+    );
+  };
+
   // Get sorted data
   const getSortedData = () => {
     return [...data].sort((a, b) => {
@@ -160,8 +182,10 @@ export function ProviderComparisonMatrix({ data, brandName, competitors }: Provi
           : b.competitor.localeCompare(a.competitor);
       }
       
-      const aValue = a.providers[sortColumn]?.visibilityScore || 0;
-      const bValue = b.providers[sortColumn]?.visibilityScore || 0;
+      const aProv = getProviderData(a, sortColumn);
+      const bProv = getProviderData(b, sortColumn);
+      const aValue = aProv?.visibilityScore || 0;
+      const bValue = bProv?.visibilityScore || 0;
       return sortDirection === 'asc' ? aValue - bValue : bValue - aValue;
     });
   };
@@ -187,7 +211,7 @@ export function ProviderComparisonMatrix({ data, brandName, competitors }: Provi
                 onClick={() => handleSort('competitor')} 
                 className="w-full p-3 font-medium text-gray-900 flex items-center justify-between hover:bg-gray-100 transition-colors text-left"
               >
-                Competitors
+                {t('competitors')}
                 {getSortIcon('competitor')}
               </button>
             </th>
@@ -232,7 +256,7 @@ export function ProviderComparisonMatrix({ data, brandName, competitors }: Provi
                   />
                 </td>
                 {providers.map((provider, index) => {
-                  const providerData = competitor.providers[provider];
+                  const providerData = getProviderData(competitor, provider);
                   const score = providerData?.visibilityScore || 0;
                   
                   return (

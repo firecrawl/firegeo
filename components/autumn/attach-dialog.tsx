@@ -13,17 +13,19 @@ import {
 } from "@/components/ui/dialog";
 import { getAttachContent } from "@/lib/autumn/attach-content";
 import { useCustomer } from "@/hooks/useAutumnCustomer";
+import { isNetworkError } from "@/lib/network-utils";
+import { useTranslations } from "next-intl";
 
 export interface AttachDialogProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   preview: CheckProductPreview;
-  onClick: (options?: any) => Promise<void>;
 }
 
 export default function AttachDialog(params?: AttachDialogProps) {
   const { attach, refetch } = useCustomer();
   const [loading, setLoading] = useState(false);
+  const tErrors = useTranslations('errors');
   const [optionsInput, setOptionsInput] = useState<FeatureOption[]>(
     params?.preview?.options || []
   );
@@ -108,7 +110,6 @@ export default function AttachDialog(params?: AttachDialogProps) {
                     featureId: option.feature_id,
                     quantity: option.quantity || 0,
                   })),
-                  returnUrl: window.location.origin + '/dashboard',
                   successUrl: window.location.origin + '/dashboard',
                   cancelUrl: window.location.origin + '/plans',
                 });
@@ -129,7 +130,18 @@ export default function AttachDialog(params?: AttachDialogProps) {
                 }
               } catch (error) {
                 console.error('Error attaching product:', error);
-                alert('An error occurred. Please try again or contact support.');
+                
+                // Check if it's a network error and show appropriate message
+                let errorMessage = 'An error occurred. Please try again or contact support.';
+                if (isNetworkError(error)) {
+                  errorMessage = tErrors('connectionLost');
+                } else if (error instanceof Error) {
+                  if (error.message.includes('internet') || error.message.includes('connection')) {
+                    errorMessage = tErrors('noInternetConnection');
+                  }
+                }
+                
+                alert(errorMessage);
               } finally {
                 setLoading(false);
               }
@@ -189,19 +201,16 @@ interface FeatureOptionWithRequiredPrice
 }
 
 export const OptionsInput = ({
-  className,
   option,
   optionsInput,
   setOptionsInput,
   index,
-  ...props
 }: {
-  className?: string;
   option: FeatureOptionWithRequiredPrice;
   optionsInput: FeatureOption[];
   setOptionsInput: (options: FeatureOption[]) => void;
   index: number;
-} & React.HTMLAttributes<HTMLDivElement>) => {
+}) => {
   const { feature_name, billing_units, quantity, price } = option;
   return (
     <PriceItem key={feature_name}>
